@@ -37,3 +37,15 @@ clinical assistant records vital signs; owner and org admin can read the audit l
 Not yet included: document and X-ray uploads, certificates and referral letters, PDF export, access (read) logging.
 
 The migrations for the earlier tables are not in this repository; they still need to be exported from the live database.
+
+## Pharmacy, laboratory and inventory
+
+Apply `supabase/migrations/202612280002_pharmacy_lab_inventory.sql` after the records migration.
+Each page stays hidden until then. `bash supabase/tests/run.sh` runs all database tests.
+
+- Pharmacy: owner and pharmacist manage stock and dispense; owner and doctor prescribe. Expired batches cannot be dispensed.
+- Laboratory: owner and doctor request; lab staff process; a second person (or the owner) verifies before release.
+- Inventory: owner, org admin and clinic manager manage; nurses and clinical assistants record usage.
+
+Not yet included: links between prescriptions/tests and consultations or invoices, pharmacy and laboratory reports,
+file attachments, purchase orders, expiry alerts for medicines ahead of the expiry date, notifications.

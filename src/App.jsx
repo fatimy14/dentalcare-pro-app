@@ -6,10 +6,11 @@ import { supabase } from './supabase';
 import { check, Form } from './ui.jsx';
 import { Appointments, Billing, DentalChart, Patients, Reports, Settings as SettingsPage, Staff, TreatmentPlans } from './modules.jsx';
 import { MedicalRecords } from './emr.jsx';
+import { Inventory, Laboratory, Pharmacy } from './clinic.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
 import { GettingStarted, PageHelp } from './help.jsx';
 import {
-  Activity, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse,
+  Activity, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill,
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, ArrowLeft, CreditCard, UserRound, Users, Wallet, X
 } from 'lucide-react';
 
@@ -20,6 +21,9 @@ const sections = [
   { name: 'Medical Records', icon: HeartPulse, description: 'History, vital signs and consultations', perm: 'emr.read', page: MedicalRecords },
   { name: 'Dental Chart', icon: Activity, description: 'Tooth-by-tooth clinical charting', perm: 'dental.manage', page: DentalChart },
   { name: 'Treatment Plans', icon: ClipboardList, description: 'Proposed and ongoing treatments', perm: 'treatment.manage', page: TreatmentPlans },
+  { name: 'Pharmacy', icon: Pill, description: 'Prescriptions and medicine stock', perm: 'emr.rx_read', page: Pharmacy },
+  { name: 'Laboratory', icon: FlaskConical, description: 'Test requests and results', perm: 'emr.lab_read', page: Laboratory },
+  { name: 'Inventory', icon: Package, description: 'Supplies and equipment', perm: 'emr.stock_read', page: Inventory },
   { name: 'Billing', icon: Wallet, description: 'Invoices and payments', perm: 'billing.manage', page: Billing },
   { name: 'Staff & Invitations', icon: ShieldCheck, description: 'Clinic team and access', perm: 'staff.manage', page: Staff },
   { name: 'Reports', icon: FileText, description: 'Activity and revenue summaries', perm: 'reports.view', page: Reports },
@@ -115,7 +119,7 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
   }
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const can = p => p === 'emr.read' ? !!emr.read : perms.includes(p);
+  const can = p => p.startsWith('emr.') ? !!emr[p.slice(4)] : perms.includes(p);
   const allowed = sections.filter(s => !s.perm || can(s.perm));
   const selected = allowed.find(s => s.name === active) || allowed[0];
   const sub = subscriptionState(org);
@@ -139,13 +143,13 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
     <aside className="sidebar">{nav}</aside>
     {mobileOpen && <div className="mobile-drawer"><button className="close-drawer" onClick={() => setMobileOpen(false)}><X/></button>{nav}</div>}
     <main className="main-area">
-      <header className="topbar"><button className="menu-btn" onClick={() => setMobileOpen(true)}><Menu/></button><div className="crumb">{t('Clinic workspace')} <span>/</span> {t(active)}</div><button type="button" className="user-chip" aria-label="My profile" onClick={() => setActive('My Profile')}><div className="avatar">{(session.user.email || 'U')[0].toUpperCase()}</div><span>{session.user.email}</span><ChevronDown size={15}/></button></header>
+      <header className="topbar"><button className="menu-btn" onClick={() => setMobileOpen(true)}><Menu/></button><div className="crumb">{t('Clinic workspace')} <span>/</span> {t(selected.name)}</div><button type="button" className="user-chip" aria-label="My profile" onClick={() => setActive('My Profile')}><div className="avatar">{(session.user.email || 'U')[0].toUpperCase()}</div><span>{session.user.email}</span><ChevronDown size={15}/></button></header>
       <div className="page">
         {selected.name !== 'Overview' && <button type="button" className="back" onClick={goBack}><ArrowLeft size={18}/> {t('Back')}</button>}
         <TrialBanner org={org} open={() => setActive('Subscription')} />
-        <div className="page-heading"><div><p className="eyebrow">DENTALCARE PRO</p><h1>{t(active)}</h1><p className="muted">{t(selected.description)}</p></div></div>
+        <div className="page-heading"><div><p className="eyebrow">DENTALCARE PRO</p><h1>{t(selected.name)}</h1><p className="muted">{t(selected.description)}</p></div></div>
         <PageHelp key={`help-${selected.name}`} name={selected.name} />
-        {active === 'Overview' ? <>
+        {selected.name === 'Overview' ? <>
           <InstallButton />
           <GettingStarted allowed={allowed} open={setActive} />
           <div className="welcome"><div><p className="eyebrow light">{t('WELCOME TO YOUR WORKSPACE')}</p><h2>{t('Your clinic, in one place.')}</h2><p>{t('Manage your daily clinic workflow from a single workspace.')}</p></div><div className="welcome-icon"><Activity size={44}/></div></div>
