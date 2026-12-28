@@ -1,5 +1,8 @@
 name: Deploy
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
@@ -14,10 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: unzip -o *.zip -d app
       - run: npm install && npm run build
-        working-directory: app
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app/dist
+          path: dist
       - uses: actions/deploy-pages@v4
