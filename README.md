@@ -49,3 +49,11 @@ Each page stays hidden until then. `bash supabase/tests/run.sh` runs all databas
 
 Not yet included: links between prescriptions/tests and consultations or invoices, pharmacy and laboratory reports,
 file attachments, purchase orders, expiry alerts for medicines ahead of the expiry date, notifications.
+
+## Insurance and reports
+
+Apply `supabase/migrations/202612290003_insurance.sql` after the other two. Owner, org admin and accountant manage claims;
+receptionists add patient policies. The database splits each claim between insurer and patient.
+Claims are recorded manually; there is no electronic link to insurers, and claims are not yet linked to invoices.
+
+Reports now include a monthly summary and CSV downloads (latest 1,000 rows, same access rules as each page).

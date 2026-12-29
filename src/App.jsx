@@ -7,10 +7,11 @@ import { check, Form } from './ui.jsx';
 import { Appointments, Billing, DentalChart, Patients, Reports, Settings as SettingsPage, Staff, TreatmentPlans } from './modules.jsx';
 import { MedicalRecords } from './emr.jsx';
 import { Inventory, Laboratory, Pharmacy } from './clinic.jsx';
+import { Insurance } from './insurance.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
 import { GettingStarted, PageHelp } from './help.jsx';
 import {
-  Activity, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill,
+  Activity, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, ArrowLeft, CreditCard, UserRound, Users, Wallet, X
 } from 'lucide-react';
 
@@ -25,6 +26,7 @@ const sections = [
   { name: 'Laboratory', icon: FlaskConical, description: 'Test requests and results', perm: 'emr.lab_read', page: Laboratory },
   { name: 'Inventory', icon: Package, description: 'Supplies and equipment', perm: 'emr.stock_read', page: Inventory },
   { name: 'Billing', icon: Wallet, description: 'Invoices and payments', perm: 'billing.manage', page: Billing },
+  { name: 'Insurance', icon: Umbrella, description: 'Insurers, policies and claims', perm: 'emr.insurance_read', page: Insurance },
   { name: 'Staff & Invitations', icon: ShieldCheck, description: 'Clinic team and access', perm: 'staff.manage', page: Staff },
   { name: 'Reports', icon: FileText, description: 'Activity and revenue summaries', perm: 'reports.view', page: Reports },
   { name: 'Settings', icon: Settings, description: 'Clinic profile', perm: 'settings.manage', page: SettingsPage },

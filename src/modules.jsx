@@ -1,3 +1,4 @@
+import { ReportExports } from './reports.jsx';
 import { useState } from 'react';
 import { t } from './i18n.jsx';
 import { supabase } from './supabase';
@@ -200,7 +201,7 @@ export function Staff({ org, can, user, basic }) {
   </>;
 }
 
-export function Reports({ org }) {
+export function Reports({ org, emr = {} }) {
   const patients = useRows('patients', org.id);
   const appointments = useRows('appointments', org.id);
   const invoices = useRows('invoices', org.id);
@@ -213,7 +214,8 @@ export function Reports({ org }) {
         ['Invoiced', money(sum('total'), org.currency)], ['Collected', money(sum('total') - sum('balance'), org.currency)],
         ['Outstanding', money(sum('balance'), org.currency)]].map(([k, v]) => <div className="card" key={k}><small>{t(k)}</small><strong>{v}</strong></div>)}
     </div>
-    <p className="muted">{t('Based on the latest 1,000 records that your role can see.')}</p></>;
+    <p className="muted">{t('Based on the latest 1,000 records that your role can see.')}</p>
+    <ReportExports org={org} emr={emr} /></>;
 }
 
 export function Settings({ org, can, refresh }) {
