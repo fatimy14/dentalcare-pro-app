@@ -11,9 +11,9 @@ select jsonb_pretty(jsonb_build_object(
   'rls', (select jsonb_object_agg(r.relname, r.relrowsecurity) from pg_class r join pg_namespace n on n.oid = r.relnamespace
       join t on t.name = r.relname where n.nspname = 'public'),
   'policies', (select jsonb_agg(tablename || ' ' || cmd || ': ' || policyname order by tablename) from pg_policies where schemaname = 'public'),
-  'role_names', (select jsonb_agg(distinct m.role::text) from public.organization_members m),
-  'member_status_names', (select jsonb_agg(distinct m.status::text) from public.organization_members m),
-  'subscription_status_names', (select jsonb_agg(distinct o.subscription_status::text) from public.organizations o),
+  'role_names', (select jsonb_agg(distinct to_jsonb(m)->>'role') from public.organization_members m),
+  'member_status_names', (select jsonb_agg(distinct to_jsonb(m)->>'status') from public.organization_members m),
+  'subscription_status_names', (select jsonb_agg(distinct to_jsonb(o)->>'subscription_status') from public.organizations o),
   'enums', (select jsonb_object_agg(typname, labels) from (
       select y.typname, jsonb_agg(e.enumlabel order by e.enumsortorder) labels from pg_enum e
       join pg_type y on y.oid = e.enumtypid join pg_namespace n on n.oid = y.typnamespace where n.nspname = 'public' group by y.typname) x),
