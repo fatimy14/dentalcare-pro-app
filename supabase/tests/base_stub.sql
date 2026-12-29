@@ -1,0 +1,8 @@
+-- Stand-in for Supabase auth only. The application tables come from the real base migration.
+create role anon; create role authenticated;
+create schema auth;
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+grant usage on schema auth, public to anon, authenticated;
+grant execute on function auth.uid() to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
