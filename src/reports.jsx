@@ -36,17 +36,23 @@ const periodKey = (value, length) => {
 function Summary({ org }) {
   const [period, setPeriod] = useState('Monthly');
   const invoices = useRows('invoices', org.id);
-  const groups = {};
+  const expenses = useRows('expenses', org.id, 'spent_on');
+  const groups = {}, length = { Daily: 10, Monthly: 7, Yearly: 4 }[period];
+  const group = k => groups[k] ||= { total: 0, balance: 0, refunded: 0, spent: 0 };
   for (const i of invoices.rows) {
-    const g = groups[periodKey(i.created_at, { Daily: 10, Monthly: 7, Yearly: 4 }[period])] ||= { total: 0, balance: 0 };
-    g.total += Number(i.total); g.balance += Number(i.balance);
+    const g = group(periodKey(i.created_at, length));
+    g.total += Number(i.total); g.balance += Number(i.balance); g.refunded += Number(i.refunded || 0);
   }
+  // spent_on is already a calendar date, so it is not shifted by time zone
+  for (const e of expenses.rows) group(String(e.spent_on).slice(0, length)).spent += Number(e.amount);
   return <div className="card print-area"><h2>{t('Invoice summary')}: {org.name}</h2>
     <div className="tabs no-print">{['Daily', 'Monthly', 'Yearly'].map(x => <button type="button" key={x} className={period === x ? 'tab active' : 'tab'} onClick={() => setPeriod(x)}>{t(x)}</button>)}</div>
     {invoices.error && <p className="notice">{invoices.error}</p>}
     {Object.keys(groups).sort().reverse().map(k => <p key={k}><strong>{k}</strong><br />
-      <small>{t('Invoiced')}: {money(groups[k].total, org.currency)} · {t('Collected')}: {money(groups[k].total - groups[k].balance, org.currency)} · {t('Outstanding')}: {money(groups[k].balance, org.currency)}</small></p>)}
-    {!invoices.rows.length && <p className="muted">{t('Nothing recorded yet.')}</p>}
+      <small>{t('Invoiced')}: {money(groups[k].total, org.currency)} · {t('Collected')}: {money(groups[k].total - groups[k].balance - groups[k].refunded, org.currency)} · {t('Outstanding')}: {money(groups[k].balance, org.currency)}</small><br />
+      <small>{t('Expenses')}: {money(groups[k].spent, org.currency)} · {t('Net')}: {money(groups[k].total - groups[k].balance - groups[k].refunded - groups[k].spent, org.currency)}</small></p>)}
+    {!Object.keys(groups).length && <p className="muted">{t('Nothing recorded yet.')}</p>}
+    {expenses.error && <p className="notice">{expenses.error}</p>}
     <p className="muted">{t('Based on the latest 1,000 records that your role can see.')}</p>
     <button type="button" className="secondary no-print" onClick={() => window.print()}>{t('Print or save as PDF')}</button>
   </div>;
