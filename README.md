@@ -57,3 +57,8 @@ receptionists add patient policies. The database splits each claim between insur
 Claims are recorded manually; there is no electronic link to insurers, and claims are not yet linked to invoices.
 
 Reports now include a monthly summary and CSV downloads (latest 1,000 rows, same access rules as each page).
+
+## Notifications
+
+Apply `supabase/migrations/202612290004_notifications.sql` after the other three. Database triggers write staff notifications
+(lab request, lab result, prescription, low stock). They contain no patient details. Email, SMS and WhatsApp are not included.

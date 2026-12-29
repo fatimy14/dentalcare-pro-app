@@ -9,5 +9,5 @@ as() { if [ "$(id -u)" = 0 ]; then su postgres -c "$*"; else bash -c "$*"; fi; }
 as "$bin/initdb -D $dir/data -U postgres >/dev/null"
 as "$bin/pg_ctl -D $dir/data -o '-k $dir -p 54329 -h \"\"' -l $dir/log start >/dev/null"
 trap 'as "$bin/pg_ctl -D $dir/data stop >/dev/null"; rm -rf "$dir"' EXIT
-cat "$here/stub.sql" "$here"/../migrations/*.sql "$here/emr_test.sql" "$here/modules_test.sql" "$here/insurance_test.sql" |
+cat "$here/stub.sql" "$here"/../migrations/*.sql "$here/emr_test.sql" "$here/modules_test.sql" "$here/insurance_test.sql" "$here/notifications_test.sql" |
   psql -X -q -v ON_ERROR_STOP=1 -h "$dir" -p 54329 -U postgres -d postgres

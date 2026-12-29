@@ -8,15 +8,17 @@ import { Appointments, Billing, DentalChart, Patients, Reports, Settings as Sett
 import { MedicalRecords } from './emr.jsx';
 import { Inventory, Laboratory, Pharmacy } from './clinic.jsx';
 import { Insurance } from './insurance.jsx';
+import { Notifications } from './notices.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
 import { GettingStarted, PageHelp } from './help.jsx';
 import {
-  Activity, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
+  Activity, Bell, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, ArrowLeft, CreditCard, UserRound, Users, Wallet, X
 } from 'lucide-react';
 
 const sections = [
   { name: 'Overview', icon: LayoutDashboard, description: 'Your clinic modules' },
+  { name: 'Notifications', icon: Bell, description: 'Work waiting for you and stock alerts', perm: 'emr.notify', page: Notifications },
   { name: 'Patients', icon: Users, description: 'Patient records and contact information', perm: 'patients.view', page: Patients },
   { name: 'Appointments', icon: CalendarDays, description: 'Appointment scheduling and visits', perm: 'appointments.manage', page: Appointments },
   { name: 'Medical Records', icon: HeartPulse, description: 'History, vital signs and consultations', perm: 'emr.read', page: MedicalRecords },
@@ -120,6 +122,14 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
     else { history.replaceState(null, '', location.pathname); setSection('Overview'); }
   }
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const countUnread = useCallback(async () => {
+    if (!emr.notify) return;
+    const [n, r] = await Promise.all(['dcp_notifications', 'dcp_notification_reads'].map(x => supabase.from(x).select('*').eq('org_id', org.id).order('created_at', { ascending: false }).limit(1000)));
+    const seen = new Set((r.data || []).map(x => x.notification_id));
+    setUnread((n.data || []).filter(x => !seen.has(x.id)).length);
+  }, [emr.notify, org.id]);
+  useEffect(() => { countUnread(); }, [countUnread, active]);
   const [signingOut, setSigningOut] = useState(false);
   const can = p => p.startsWith('emr.') ? !!emr[p.slice(4)] : perms.includes(p);
   const allowed = sections.filter(s => !s.perm || can(s.perm));
@@ -137,7 +147,7 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
 
   const nav = <><div className="side-brand"><Logo size={38} /><div><strong>DentalCare Pro</strong><small>{org.name}</small></div></div>
     <div className="nav-label">{t('WORKSPACE')}</div>
-    {allowed.map(item => <button key={item.name} className={`nav-item ${active === item.name ? 'selected' : ''}`} onClick={() => {setActive(item.name); setMobileOpen(false);}}><item.icon size={18}/><span>{t(item.name)}{locked(item.name) && ' 🔒'}</span></button>)}
+    {allowed.map(item => <button key={item.name} className={`nav-item ${active === item.name ? 'selected' : ''}`} onClick={() => {setActive(item.name); setMobileOpen(false);}}><item.icon size={18}/><span>{t(item.name)}{locked(item.name) && ' 🔒'}{item.name === 'Notifications' && unread > 0 && ` (${unread})`}</span></button>)}
     <div className="side-bottom"><div className="secure"><ShieldCheck size={16}/><span>{t('Secure workspace')}</span></div><button className="nav-item" onClick={signOut} disabled={signingOut}><LogOut size={18}/><span>{t(signingOut ? 'Signing out…' : 'Sign out')}</span></button></div>
   </>;
 
@@ -159,7 +169,7 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
           <div className="module-grid">{allowed.slice(1).map(item => <button className="module-card" key={item.name} onClick={() => setActive(item.name)}><div className="module-icon"><item.icon size={20}/></div><strong>{t(item.name)}{locked(item.name) && ' 🔒'}</strong><p>{t(item.description)}</p><span>{t('Open module →')}</span></button>)}</div>
         </> : <>
           {locked(selected.name) && <button type="button" className="banner" onClick={() => setActive('Subscription')}>{t('This is part of the Clinic plan. Upgrade to use it →')}</button>}
-          {!(locked(selected.name) && selected.name === 'Reports') && <selected.page key={selected.name} org={org} can={pageCan} basic={basic} user={session.user} emr={emr} refresh={refresh} />}
+          {!(locked(selected.name) && selected.name === 'Reports') && <selected.page key={selected.name} org={org} can={pageCan} basic={basic} user={session.user} emr={emr} refresh={refresh} onRead={countUnread} />}
         </>}
       </div>
       <footer>© {new Date().getFullYear()} DentalCare Pro <span>•</span> {t('Patient privacy comes first')}<LegalLinks /></footer>

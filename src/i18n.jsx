@@ -481,7 +481,22 @@ const ha = {
  "Choose Monthly or Yearly, and Naira or Dollar, to compare prices.": "Zaɓi Wata-wata ko Shekara, Naira ko Dala, don kwatanta farashi.",
  "To subscribe, send your Clinic ID to the DentalCare Pro team.": "Don biya, tura ID ɗin asibitinka ga DentalCare Pro.",
  "Your own account.": "Account ɗinka.",
- "Add your name and phone, change your password, or sign out.": "Saka suna da waya, canza password, ko ka fita."
+ "Add your name and phone, change your password, or sign out.": "Saka suna da waya, canza password, ko ka fita.",
+ "Notifications": "Sanarwa",
+ "Work waiting for you and stock alerts": "Aikin da ke jiranka da gargaɗin kaya",
+ "New laboratory request": "Sabuwar buƙatar gwajin lab",
+ "Laboratory result is ready": "Sakamakon lab ya fito",
+ "New prescription to dispense": "Sabon magani da za a bayar",
+ "Medicine is running low": "Magani ya kusa ƙarewa",
+ "Supplies are running low": "Kayan aiki sun kusa ƙarewa",
+ "Mark as read": "Alama an karanta",
+ "Mark all as read": "Alama an karanta duka",
+ "New": "Sabo",
+ "Open": "Buɗe",
+ "No notifications yet.": "Babu sanarwa tukuna.",
+ "Alerts about your own work.": "Sanarwa game da aikinka.",
+ "A dot marks what you have not read.": "Ɗigo yana nuna abin da ba ka karanta ba.",
+ "Open goes to the page where the work is.": "Buɗe zai kai ka shafin da aikin yake."
 };
 const fr = {
  "Insurance": "Assurance",
@@ -965,7 +980,22 @@ const fr = {
  "Choose Monthly or Yearly, and Naira or Dollar, to compare prices.": "Choisissez Mensuel ou Annuel, Naira ou Dollar, pour comparer.",
  "To subscribe, send your Clinic ID to the DentalCare Pro team.": "Pour vous abonner, envoyez votre ID de clinique à l’équipe DentalCare Pro.",
  "Your own account.": "Votre compte personnel.",
- "Add your name and phone, change your password, or sign out.": "Ajoutez nom et téléphone, changez le mot de passe ou déconnectez-vous."
+ "Add your name and phone, change your password, or sign out.": "Ajoutez nom et téléphone, changez le mot de passe ou déconnectez-vous.",
+ "Notifications": "Notifications",
+ "Work waiting for you and stock alerts": "Travail en attente et alertes de stock",
+ "New laboratory request": "Nouvelle demande d’analyse",
+ "Laboratory result is ready": "Le résultat d’analyse est prêt",
+ "New prescription to dispense": "Nouvelle ordonnance à délivrer",
+ "Medicine is running low": "Le stock de médicament est bas",
+ "Supplies are running low": "Les fournitures sont presque épuisées",
+ "Mark as read": "Marquer comme lu",
+ "Mark all as read": "Tout marquer comme lu",
+ "New": "Nouveau",
+ "Open": "Ouvrir",
+ "No notifications yet.": "Aucune notification pour le moment.",
+ "Alerts about your own work.": "Alertes sur votre travail.",
+ "A dot marks what you have not read.": "Un point indique ce que vous n’avez pas lu.",
+ "Open goes to the page where the work is.": "Ouvrir mène à la page du travail concerné."
 };
 const es = {
  "Insurance": "Seguros",
@@ -1449,7 +1479,22 @@ const es = {
  "Choose Monthly or Yearly, and Naira or Dollar, to compare prices.": "Elige Mensual o Anual, Naira o Dólar, para comparar.",
  "To subscribe, send your Clinic ID to the DentalCare Pro team.": "Para suscribirte, envía el ID de tu clínica al equipo de DentalCare Pro.",
  "Your own account.": "Tu cuenta personal.",
- "Add your name and phone, change your password, or sign out.": "Añade nombre y teléfono, cambia la contraseña o cierra sesión."
+ "Add your name and phone, change your password, or sign out.": "Añade nombre y teléfono, cambia la contraseña o cierra sesión.",
+ "Notifications": "Notificaciones",
+ "Work waiting for you and stock alerts": "Trabajo pendiente y avisos de existencias",
+ "New laboratory request": "Nueva solicitud de laboratorio",
+ "Laboratory result is ready": "El resultado de laboratorio está listo",
+ "New prescription to dispense": "Nueva receta por dispensar",
+ "Medicine is running low": "Queda poco medicamento",
+ "Supplies are running low": "Quedan pocos suministros",
+ "Mark as read": "Marcar como leído",
+ "Mark all as read": "Marcar todo como leído",
+ "New": "Nuevo",
+ "Open": "Abrir",
+ "No notifications yet.": "Aún no hay notificaciones.",
+ "Alerts about your own work.": "Avisos sobre su trabajo.",
+ "A dot marks what you have not read.": "Un punto señala lo que no ha leído.",
+ "Open goes to the page where the work is.": "Abrir lleva a la página del trabajo."
 };
 const ar = {
  "Insurance": "التأمين",
@@ -1933,7 +1978,22 @@ const ar = {
  "Choose Monthly or Yearly, and Naira or Dollar, to compare prices.": "اختر شهري أو سنوي، نايرا أو دولار، للمقارنة.",
  "To subscribe, send your Clinic ID to the DentalCare Pro team.": "للاشتراك أرسل معرّف عيادتك إلى فريق DentalCare Pro.",
  "Your own account.": "حسابك الشخصي.",
- "Add your name and phone, change your password, or sign out.": "أضف اسمك وهاتفك أو غيّر كلمة المرور أو اخرج."
+ "Add your name and phone, change your password, or sign out.": "أضف اسمك وهاتفك أو غيّر كلمة المرور أو اخرج.",
+ "Notifications": "الإشعارات",
+ "Work waiting for you and stock alerts": "الأعمال بانتظارك وتنبيهات المخزون",
+ "New laboratory request": "طلب تحليل جديد",
+ "Laboratory result is ready": "نتيجة التحليل جاهزة",
+ "New prescription to dispense": "وصفة جديدة للصرف",
+ "Medicine is running low": "الدواء أوشك على النفاد",
+ "Supplies are running low": "المستلزمات أوشكت على النفاد",
+ "Mark as read": "وضع علامة كمقروء",
+ "Mark all as read": "وضع علامة على الكل كمقروء",
+ "New": "جديد",
+ "Open": "فتح",
+ "No notifications yet.": "لا توجد إشعارات بعد.",
+ "Alerts about your own work.": "تنبيهات حول عملك.",
+ "A dot marks what you have not read.": "تشير النقطة إلى ما لم تقرأه.",
+ "Open goes to the page where the work is.": "زر الفتح ينقلك إلى صفحة العمل."
 };
 const ig = {
  "Insurance": "Mkpuchi inshọransị",
@@ -2417,7 +2477,22 @@ const ig = {
  "Choose Monthly or Yearly, and Naira or Dollar, to compare prices.": "Họrọ Kwa ọnwa ma ọ bụ Kwa afọ, Naira ma ọ bụ Dọla, iji tụlee.",
  "To subscribe, send your Clinic ID to the DentalCare Pro team.": "Iji kwụọ ụgwọ, zigara ndị DentalCare Pro ID ụlọ ọgwụ gị.",
  "Your own account.": "Akaụntụ nke gị.",
- "Add your name and phone, change your password, or sign out.": "Tinye aha na ekwentị, gbanwee paswọọdụ, ma ọ bụ pụọ."
+ "Add your name and phone, change your password, or sign out.": "Tinye aha na ekwentị, gbanwee paswọọdụ, ma ọ bụ pụọ.",
+ "Notifications": "Ọkwa",
+ "Work waiting for you and stock alerts": "Ọrụ na-echere gị na ọkwa ngwahịa",
+ "New laboratory request": "Arịrịọ nyocha ọhụrụ",
+ "Laboratory result is ready": "Nsonaazụ nyocha adịla njikere",
+ "New prescription to dispense": "Akwụkwọ ọgwụ ọhụrụ a ga-enye",
+ "Medicine is running low": "Ọgwụ na-agwụ",
+ "Supplies are running low": "Ngwa ọrụ na-agwụ",
+ "Mark as read": "Kaa na agụọla",
+ "Mark all as read": "Kaa na agụọla ha niile",
+ "New": "Ọhụrụ",
+ "Open": "Mepee",
+ "No notifications yet.": "Enweghị ọkwa ugbu a.",
+ "Alerts about your own work.": "Ọkwa gbasara ọrụ gị.",
+ "A dot marks what you have not read.": "Ntụpọ na-egosi ihe ị na-agụbeghị.",
+ "Open goes to the page where the work is.": "Mepee ga-akpọga gị na ibe ọrụ ahụ dị."
 };
 const tables = { ha, ig, fr, es, ar };
 export const languages = [['en', 'English'], ['ha', 'Hausa'], ['ig', 'Igbo'], ['fr', 'Français'], ['es', 'Español'], ['ar', 'العربية']];

@@ -1,0 +1,34 @@
+reset role;
+\set A '''a0000000-0000-0000-0000-000000000000'''
+set role authenticated;
+set test.uid = '00000000-0000-0000-0000-000000000009';
+select ok((select count(*) from dcp_notifications where kind = 'lab_requested') >= 1, 'lab staff told about a request');
+select ok((select count(*) from dcp_notifications where kind in ('prescription','low_medicine','lab_released')) = 0, 'lab staff see only their own kinds');
+set test.uid = '00000000-0000-0000-0000-000000000001';
+select ok((select count(*) from dcp_notifications where kind = 'lab_released') >= 1, 'ordering doctor told the result is ready');
+set test.uid = '00000000-0000-0000-0000-000000000008';
+select ok((select count(*) from dcp_notifications where kind = 'prescription') >= 1, 'pharmacist told about a prescription');
+insert into dcp_medicines (org_id, name, reorder_level) values (:A, 'Ibuprofen', 5);
+insert into dcp_batches (org_id, medicine_id, batch_no, expiry, received) select :A, id, 'I1', current_date + 90, 8 from dcp_medicines where name = 'Ibuprofen';
+select dcp_adjust_batch(id, -4, 'damaged') from dcp_batches where batch_no = 'I1';
+select dcp_adjust_batch(id, -1, 'damaged') from dcp_batches where batch_no = 'I1';
+select ok((select count(*) from dcp_notifications where kind = 'low_medicine' and detail = 'Ibuprofen') = 1, 'low medicine alerted once');
+reset role;
+insert into dcp_items (org_id, name, category, reorder_level, quantity, created_by) values (:A, 'Gloves', 'consumable', 2, 5, '00000000-0000-0000-0000-000000000007');
+update dcp_items set quantity = 1 where name = 'Gloves';
+set role authenticated;
+set test.uid = '00000000-0000-0000-0000-000000000007';
+select ok((select count(*) from dcp_notifications where kind = 'low_item' and detail = 'Gloves') = 1, 'low supplies alerted');
+select denied($q$insert into dcp_notifications (org_id, kind, audience) values ('a0000000-0000-0000-0000-000000000000','prescription','pharmacy')$q$, 'nobody can write notifications');
+set test.uid = '00000000-0000-0000-0000-000000000008';
+insert into dcp_notification_reads (org_id, notification_id) select org_id, id from dcp_notifications where kind = 'low_medicine';
+select ok((select count(*) from dcp_notification_reads) >= 1, 'marked as read');
+set test.uid = '00000000-0000-0000-0000-000000000009';
+select ok((select count(*) from dcp_notification_reads) = 0, 'reads are private to each person');
+reset role;
+select set_config('test.hidden', (select id::text from dcp_notifications where kind = 'low_item' limit 1), false) \gset
+set role authenticated;
+select denied($q$insert into dcp_notification_reads (org_id, notification_id) values ('a0000000-0000-0000-0000-000000000000', current_setting('test.hidden')::uuid)$q$, 'cannot mark a hidden notification');
+set test.uid = '00000000-0000-0000-0000-000000000004';
+select ok((select count(*) from dcp_notifications) = 0, 'other clinic sees no notifications');
+select ok((dcp_access(:A)->>'notify')::boolean = false, 'other clinic has no access flag');
