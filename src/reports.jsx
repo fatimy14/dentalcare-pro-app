@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { t } from './i18n.jsx';
 import { money, useRows } from './ui.jsx';
 
@@ -26,24 +27,35 @@ function Export({ label, table, org, columns, order }) {
   </>;
 }
 
-function Monthly({ org }) {
+// Days are counted in the viewer's own time zone, not UTC.
+const periodKey = (value, length) => {
+  const d = new Date(value), two = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`.slice(0, length);
+};
+
+function Summary({ org }) {
+  const [period, setPeriod] = useState('Monthly');
   const invoices = useRows('invoices', org.id);
-  const months = {};
+  const groups = {};
   for (const i of invoices.rows) {
-    const m = months[String(i.created_at).slice(0, 7)] ||= { total: 0, balance: 0 };
-    m.total += Number(i.total); m.balance += Number(i.balance);
+    const g = groups[periodKey(i.created_at, { Daily: 10, Monthly: 7, Yearly: 4 }[period])] ||= { total: 0, balance: 0 };
+    g.total += Number(i.total); g.balance += Number(i.balance);
   }
-  return <div className="card"><h2>{t('Monthly summary')}</h2>
-    {Object.keys(months).sort().reverse().map(k => <p key={k}><strong>{k}</strong><br />
-      <small>{t('Invoiced')}: {money(months[k].total, org.currency)} · {t('Collected')}: {money(months[k].total - months[k].balance, org.currency)} · {t('Outstanding')}: {money(months[k].balance, org.currency)}</small></p>)}
+  return <div className="card print-area"><h2>{t('Invoice summary')}: {org.name}</h2>
+    <div className="tabs no-print">{['Daily', 'Monthly', 'Yearly'].map(x => <button type="button" key={x} className={period === x ? 'tab active' : 'tab'} onClick={() => setPeriod(x)}>{t(x)}</button>)}</div>
+    {invoices.error && <p className="notice">{invoices.error}</p>}
+    {Object.keys(groups).sort().reverse().map(k => <p key={k}><strong>{k}</strong><br />
+      <small>{t('Invoiced')}: {money(groups[k].total, org.currency)} · {t('Collected')}: {money(groups[k].total - groups[k].balance, org.currency)} · {t('Outstanding')}: {money(groups[k].balance, org.currency)}</small></p>)}
     {!invoices.rows.length && <p className="muted">{t('Nothing recorded yet.')}</p>}
+    <p className="muted">{t('Based on the latest 1,000 records that your role can see.')}</p>
+    <button type="button" className="secondary no-print" onClick={() => window.print()}>{t('Print or save as PDF')}</button>
   </div>;
 }
 
 // Each button is mounted only for a role that may read that table.
 export function ReportExports({ org, emr }) {
   return <>
-    <Monthly org={org} />
+    <Summary org={org} />
     <div className="card"><h2>{t('Download for Excel (CSV)')}</h2>
       <Export label="Patients" table="patients" org={org} columns={['mrn', 'first_name', 'last_name', 'phone', 'created_at']} />
       <Export label="Appointments" table="appointments" org={org} columns={['start_at', 'end_at', 'status', 'reason']} />

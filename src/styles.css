@@ -62,3 +62,4 @@ a.whatsapp{display:block;box-sizing:border-box;text-align:center;text-decoration
 .install{display:block;width:100%;margin:10px 0}
 textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;resize:vertical}
 .pre{white-space:pre-wrap;display:block}
+@media print{body:has(.print-area) .page>:not(.print-area),body:has(.print-area) :is(.sidebar,.topbar,.mobile-drawer,footer,.no-print){display:none!important}body:has(.print-area) .main-area{margin:0!important}}

@@ -516,7 +516,10 @@ const ha = {
  "Assign staff and patients to a branch.": "Sanya ma’aikata da marasa lafiya a reshe.",
  "Every move is kept in the transfer history.": "Ana adana kowane canji a tarihin canjin reshe.",
  "This branch is closed.": "An rufe wannan reshe.",
- "This person is not on your team.": "Wannan mutumin ba ya cikin ma’aikatanka."
+ "This person is not on your team.": "Wannan mutumin ba ya cikin ma’aikatanka.",
+ "Invoice summary": "Taƙaitaccen invoice",
+ "Daily": "Kullum",
+ "Print or save as PDF": "Buga ko adana a PDF"
 };
 const fr = {
  "Insurance": "Assurance",
@@ -1035,7 +1038,10 @@ const fr = {
  "Assign staff and patients to a branch.": "Affectez le personnel et les patients à une succursale.",
  "Every move is kept in the transfer history.": "Chaque transfert est conservé dans l’historique.",
  "This branch is closed.": "Cette succursale est fermée.",
- "This person is not on your team.": "Cette personne ne fait pas partie de votre équipe."
+ "This person is not on your team.": "Cette personne ne fait pas partie de votre équipe.",
+ "Invoice summary": "Récapitulatif des factures",
+ "Daily": "Par jour",
+ "Print or save as PDF": "Imprimer ou enregistrer en PDF"
 };
 const es = {
  "Insurance": "Seguros",
@@ -1554,7 +1560,10 @@ const es = {
  "Assign staff and patients to a branch.": "Asigne personal y pacientes a una sucursal.",
  "Every move is kept in the transfer history.": "Cada traslado queda en el historial.",
  "This branch is closed.": "Esta sucursal está cerrada.",
- "This person is not on your team.": "Esta persona no está en su equipo."
+ "This person is not on your team.": "Esta persona no está en su equipo.",
+ "Invoice summary": "Resumen de facturas",
+ "Daily": "Diario",
+ "Print or save as PDF": "Imprimir o guardar como PDF"
 };
 const ar = {
  "Insurance": "التأمين",
@@ -2073,7 +2082,10 @@ const ar = {
  "Assign staff and patients to a branch.": "عيّن الموظفين والمرضى في فرع.",
  "Every move is kept in the transfer history.": "يُحفظ كل نقل في سجل النقل.",
  "This branch is closed.": "هذا الفرع مغلق.",
- "This person is not on your team.": "هذا الشخص ليس ضمن فريقك."
+ "This person is not on your team.": "هذا الشخص ليس ضمن فريقك.",
+ "Invoice summary": "ملخص الفواتير",
+ "Daily": "يومي",
+ "Print or save as PDF": "طباعة أو حفظ بصيغة PDF"
 };
 const ig = {
  "Insurance": "Mkpuchi inshọransị",
@@ -2592,7 +2604,10 @@ const ig = {
  "Assign staff and patients to a branch.": "Kenye ndị ọrụ na ndị ọrịa n’alaka.",
  "Every move is kept in the transfer history.": "A na-edebe mbufe ọ bụla n’akụkọ mbufe.",
  "This branch is closed.": "Emechiri alaka a.",
- "This person is not on your team.": "Onye a anọghị n’otu gị."
+ "This person is not on your team.": "Onye a anọghị n’otu gị.",
+ "Invoice summary": "Nchịkọta invoice",
+ "Daily": "Kwa ụbọchị",
+ "Print or save as PDF": "Bipụta ma ọ bụ chekwaa dị ka PDF"
 };
 const tables = { ha, ig, fr, es, ar };
 export const languages = [['en', 'English'], ['ha', 'Hausa'], ['ig', 'Igbo'], ['fr', 'Français'], ['es', 'Español'], ['ar', 'العربية']];
