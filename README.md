@@ -62,3 +62,9 @@ Reports now include a monthly summary and CSV downloads (latest 1,000 rows, same
 
 Apply `supabase/migrations/202612290004_notifications.sql` after the other three. Database triggers write staff notifications
 (lab request, lab result, prescription, low stock). They contain no patient details. Email, SMS and WhatsApp are not included.
+
+## Branches
+
+Apply `supabase/migrations/202612290005_branches.sql` after the other four. Owner, org admin and clinic manager manage branches
+and staff; receptionists can also move patients. Branches do not restrict record access: that is still by role across the organisation.
+No plan limit on the number of branches is enforced.

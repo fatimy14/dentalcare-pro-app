@@ -9,10 +9,11 @@ import { MedicalRecords } from './emr.jsx';
 import { Inventory, Laboratory, Pharmacy } from './clinic.jsx';
 import { Insurance } from './insurance.jsx';
 import { Notifications } from './notices.jsx';
+import { Branches } from './branches.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
 import { GettingStarted, PageHelp } from './help.jsx';
 import {
-  Activity, Bell, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
+  Activity, Bell, Building2, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, ArrowLeft, CreditCard, UserRound, Users, Wallet, X
 } from 'lucide-react';
 
@@ -29,6 +30,7 @@ const sections = [
   { name: 'Inventory', icon: Package, description: 'Supplies and equipment', perm: 'emr.stock_read', page: Inventory },
   { name: 'Billing', icon: Wallet, description: 'Invoices and payments', perm: 'billing.manage', page: Billing },
   { name: 'Insurance', icon: Umbrella, description: 'Insurers, policies and claims', perm: 'emr.insurance_read', page: Insurance },
+  { name: 'Branches', icon: Building2, description: 'Branches, their staff and patients', perm: 'emr.branch_read', page: Branches },
   { name: 'Staff & Invitations', icon: ShieldCheck, description: 'Clinic team and access', perm: 'staff.manage', page: Staff },
   { name: 'Reports', icon: FileText, description: 'Activity and revenue summaries', perm: 'reports.view', page: Reports },
   { name: 'Settings', icon: Settings, description: 'Clinic profile', perm: 'settings.manage', page: SettingsPage },

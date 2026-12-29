@@ -9,6 +9,7 @@ const help = {
   Laboratory: ['Test requests and results.', ['Add your tests to the test list.', 'A doctor requests a test.', 'The laboratory moves it step by step; a second person verifies before release.']],
   Inventory: ['Supplies and equipment.', ['Register an item, then record what is bought and used.', 'Low stock and expired items are marked.', 'Record each service of your equipment.']],
   Notifications: ['Alerts about your own work.', ['A dot marks what you have not read.', 'Open goes to the page where the work is.']],
+  Branches: ['Branches, their staff and patients.', ['Add each branch.', 'Assign staff and patients to a branch.', 'Every move is kept in the transfer history.']],
   Insurance: ['Insurers, patient policies and claims.', ['Add the insurer, then the patient’s policy.', 'Create a claim. The system works out what the insurer and the patient pay.', 'Record submission, decision and payment.']],
   'Dental Chart': ['A tooth-by-tooth record for each patient.', ['Choose the patient.', 'Choose permanent (adult) or primary (child) teeth.', 'Tap a tooth number (FDI system), choose the condition and status, then Save.', 'Marked teeth are yellow. Older findings stay in History.']],
   'Treatment Plans': ['What you propose to do for a patient, and what it will cost.', ['Create a plan with a title, for example “Fillings, lower left”.', 'Add each procedure and its cost to the plan.', 'Update the status when the patient approves and as work progresses.']],
