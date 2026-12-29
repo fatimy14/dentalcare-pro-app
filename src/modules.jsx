@@ -4,6 +4,7 @@ import { t } from './i18n.jsx';
 import { supabase } from './supabase';
 import { check, code, Form, fullName, List, money, useRows, when } from './ui.jsx';
 import { Contact } from './contact.jsx';
+import { Expenses, Refunds } from './finance.jsx';
 
 const add = async (table, row) => check(await supabase.from(table).insert(row));
 // .select() lets us notice when security rules silently block an update
@@ -150,13 +151,16 @@ export function Billing({ org, can }) {
   const open = invoices.rows.filter(i => Number(i.balance) > 0);
   return <>
     {manage && <Form title="New invoice" button="Create invoice" fields={[['patient_id', 'Patient', 'select', options(patients.rows)],
-      ['description', 'Service'], ['amount', t('Amount ({c})', { c: org.currency }), 'number']]}
+      ['description', 'Service'], ['amount', t('Amount ({c})', { c: org.currency }), 'number'],
+      ['discount', 'Discount', 'number?'], ['tax', 'Tax', 'number?']]}
       onSave={async v => {
         const amount = Number(v.amount);
         if (!(amount > 0)) throw new Error(t('Amount must be more than 0.'));
+        const discount = Number(v.discount || 0), tax = Number(v.tax || 0);
+        if (discount >= amount + tax) throw new Error(t('The discount is more than the amount.'));
         // one database call each; the service is also kept in notes in case the item line fails
         const inv = check(await supabase.from('invoices').insert({ org_id: org.id, patient_id: v.patient_id, number: code('INV'),
-          currency: org.currency, subtotal: amount, total: amount, notes: v.description }).select('id').single());
+          currency: org.currency, subtotal: amount, discount, tax, total: amount - discount + tax, notes: v.description }).select('id').single());
         await add('invoice_items', { org_id: org.id, invoice_id: inv.id, description: v.description, quantity: 1, unit_price: amount, amount });
         invoices.reload();
       }} />}
@@ -166,11 +170,16 @@ export function Billing({ org, can }) {
       onSave={async v => { await add('payments', { ...v, org_id: org.id }); invoices.reload(); }} />}
     <div className="card"><h2>{t('Invoices')}</h2><List state={invoices} empty="No invoices yet." render={i => <>
       <strong>{i.number} · {fullName(names[i.patient_id])}</strong><small>{i.notes}</small>
-      <small>{t('Total {a} · Balance {b} · {s}', { a: money(i.total, i.currency), b: money(i.balance, i.currency), s: t(i.status) })}</small></>} /></div>
+      <small>{t('Total {a} · Balance {b} · {s}', { a: money(i.total, i.currency), b: money(i.balance, i.currency), s: t(i.status) })}</small>
+      {Number(i.discount) > 0 && <small>{t('Discount')}: {money(i.discount, i.currency)}</small>}
+      {Number(i.tax) > 0 && <small>{t('Tax')}: {money(i.tax, i.currency)}</small>}
+      {Number(i.refunded) > 0 && <small>{t('Refunded')}: {money(i.refunded, i.currency)}</small>}</>} /></div>
+    <Refunds org={org} manage={manage} invoices={invoices} names={names} />
+    <Expenses org={org} manage={manage} />
   </>;
 }
 
-const roles = ['org_admin', 'clinic_manager', 'doctor', 'nurse', 'clinical_assistant', 'receptionist', 'accountant', 'pharmacist', 'lab_staff', 'radiology_staff']
+const roles = ['org_admin', 'clinic_manager', 'doctor', 'dentist', 'nurse', 'clinical_assistant', 'receptionist', 'accountant', 'pharmacist', 'lab_staff', 'radiology_staff', 'inventory_manager', 'insurance_officer']
   .map(r => [r, r.replaceAll('_', ' ')]);
 
 export function Staff({ org, can, user, basic }) {
@@ -211,7 +220,7 @@ export function Reports({ org, emr = {} }) {
     <div className="stats">
       {[['Patients', patients.rows.length], ['Appointments', appointments.rows.length],
         ['Completed visits', appointments.rows.filter(a => a.status === 'completed').length],
-        ['Invoiced', money(sum('total'), org.currency)], ['Collected', money(sum('total') - sum('balance'), org.currency)],
+        ['Invoiced', money(sum('total'), org.currency)], ['Collected', money(sum('total') - sum('balance') - invoices.rows.reduce((s, i) => s + Number(i.refunded || 0), 0), org.currency)],
         ['Outstanding', money(sum('balance'), org.currency)]].map(([k, v]) => <div className="card" key={k}><small>{t(k)}</small><strong>{v}</strong></div>)}
     </div>
     <p className="muted">{t('Based on the latest 1,000 records that your role can see.')}</p>
