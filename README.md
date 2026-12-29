@@ -68,3 +68,12 @@ Apply `supabase/migrations/202612290004_notifications.sql` after the other three
 Apply `supabase/migrations/202612290005_branches.sql` after the other four. Owner, org admin and clinic manager manage branches
 and staff; receptionists can also move patients. Branches do not restrict record access: that is still by role across the organisation.
 No plan limit on the number of branches is enforced.
+
+## New database (29 December 2026)
+
+This branch points at the Supabase project `fjzuywfqowundjesggts`, built from `supabase/migrations/` (base schema first).
+`main` still points at the previous project. Data is not copied between them.
+Before real users: set the Site URL and redirect URL under Authentication, set up your own SMTP for sign-up emails,
+and check the role permissions in the base migration.
+To turn on a paid plan for a clinic (SQL Editor):
+`update organizations set subscription_status='active', current_period_end=now()+interval '1 month', plan_id=(select id from plans where code='clinic') where id='CLINIC-ID';`
