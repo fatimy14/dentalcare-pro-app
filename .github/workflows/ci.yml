@@ -1,0 +1,16 @@
+# Builds the app on work branches to catch errors before they reach main. Never deploys.
+name: Build check
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install && npm run build
