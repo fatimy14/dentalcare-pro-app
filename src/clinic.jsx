@@ -122,6 +122,24 @@ export function Laboratory({ org, emr }) {
 const itemCategories = [['medical', 'Medical supplies'], ['dental', 'Dental supplies'], ['consumable', 'Consumables'], ['other', 'Other']];
 const equipmentStatus = [['working', 'Working'], ['needs_service', 'Needs service'], ['out_of_service', 'Out of service']];
 
+function Orders({ org, emr, items }) {
+  const orders = useRows('purchase_orders', org.id);
+  const [error, run] = useAction(() => { orders.reload(); items.reload(); });
+  const item = byId(items.rows);
+  return <>
+    {error}
+    {emr.stock && <Form title="New purchase order" fields={[['item_id', 'Item', 'select', items.rows.map(i => [i.id, i.name])], ['supplier', 'Supplier'], ['quantity', 'Quantity', 'number'], ['unit_cost', 'Purchase price', 'number?']]}
+      onSave={async v => { await add('purchase_orders', { ...v, org_id: org.id }); orders.reload(); }} />}
+    <div className="card"><h2>{t('Purchase orders')}</h2><List state={orders} empty="Nothing recorded yet." render={o => <>
+      <strong>{item[o.item_id]?.name}: {Number(o.quantity)} · {o.supplier}</strong>
+      <small>{words(o.status)} · {when(o.created_at)}{o.unit_cost != null && ` · ${money(o.unit_cost, org.currency)}`}</small>
+      {o.status === 'ordered' && emr.stock && <>
+        <button type="button" className="secondary" onClick={() => confirm(t('Mark as received and add to stock?')) && run('po_close', { p_id: o.id, p_receive: true })}>{t('Received')}</button>
+        <button type="button" className="textlink" onClick={() => confirm(t('Cancel this order?')) && run('po_close', { p_id: o.id, p_receive: false })}>{t('Cancel')}</button></>}
+    </>} /></div>
+  </>;
+}
+
 export function Inventory({ org, emr }) {
   const [tab, setTab] = useState('Supplies');
   const items = useRows('dcp_items', org.id);
@@ -135,7 +153,7 @@ export function Inventory({ org, emr }) {
     equipment.reload();
   }
   return <>
-    <Tabs names={['Supplies', 'Equipment']} tab={tab} setTab={setTab} />
+    <Tabs names={['Supplies', 'Purchase orders', 'Equipment']} tab={tab} setTab={setTab} />
     {error && <p className="notice">{error}</p>}
     {tab === 'Supplies' && <>
       {emr.stock && <Form title="Register item" fields={[['name', 'Name'], ['category', 'Category', 'select', itemCategories], ['unit', 'Unit', 'text?'], ['reorder_level', 'Low stock level', 'number'], ['expiry', 'Expiry date', 'date?'], ['supplier', 'Supplier', 'text?']]}
@@ -151,6 +169,7 @@ export function Inventory({ org, emr }) {
         {i.expiry && i.expiry <= today() && <p className="notice">{t('Expired')}</p>}
       </>} /></div>
     </>}
+    {tab === 'Purchase orders' && <Orders org={org} emr={emr} items={items} />}
     {tab === 'Equipment' && <>
       {emr.stock && <Form title="Register equipment" fields={[['name', 'Name'], ['serial_no', 'Serial number', 'text?'], ['location', 'Location', 'text?'], ['purchased_on', 'Purchase date', 'date?'], ['next_service_on', 'Next service date', 'date?']]}
         onSave={async v => { await add('dcp_equipment', { ...v, org_id: org.id }); equipment.reload(); }} />}

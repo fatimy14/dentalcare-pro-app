@@ -1,5 +1,5 @@
 import { ReportExports } from './reports.jsx';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { t } from './i18n.jsx';
 import { supabase } from './supabase';
 import { check, code, Form, fullName, List, money, useRows, when } from './ui.jsx';
@@ -44,27 +44,39 @@ export function Patients({ org, can }) {
 
 const statuses = ['scheduled', 'confirmed', 'checked_in', 'completed', 'cancelled', 'no_show'];
 
+function useDoctors(orgId) {
+  const [rows, setRows] = useState([]);
+  useEffect(() => { supabase.rpc('clinic_doctors', { o: orgId }).then(r => setRows(r.data || [])); }, [orgId]);
+  return rows;
+}
+
 export function Appointments({ org, can }) {
   const patients = useRows('patients', org.id);
   const list = useRows('appointments', org.id, 'start_at', false);
   const names = byId(patients.rows);
+  const doctors = useDoctors(org.id);
   return <>
     {can('appointments.manage') && <Form title="New appointment" button="Book appointment" fields={[
       ['patient_id', 'Patient', 'select', options(patients.rows)], ['start', 'Date and time', 'datetime-local'],
-      ['minutes', 'Length in minutes', 'number'], ['reason', 'Reason', 'text?']]} initial={{ minutes: 30 }}
+      ['minutes', 'Length in minutes', 'number'], ['doctor_id', 'Doctor', 'select?', doctors.map(d => [d.id, d.name])], ['reason', 'Reason', 'text?']]} initial={{ minutes: 30 }}
       onSave={async v => {
         const start = new Date(v.start), minutes = Number(v.minutes);
         if (!(minutes > 0)) throw new Error(t('Length must be more than 0 minutes.'));
         const end = new Date(start.getTime() + minutes * 60000);
         const clash = list.rows.some(a => !['cancelled', 'no_show'].includes(a.status) && new Date(a.start_at) < end && new Date(a.end_at) > start);
         if (clash && !confirm(t('Another appointment overlaps this time. Book anyway?'))) throw new Error(t('Not booked.'));
-        await add('appointments', { org_id: org.id, patient_id: v.patient_id, start_at: start.toISOString(), end_at: end.toISOString(), reason: v.reason });
+        await add('appointments', { org_id: org.id, patient_id: v.patient_id, start_at: start.toISOString(), end_at: end.toISOString(), reason: v.reason, doctor_id: v.doctor_id });
         list.reload();
       }} />}
     <div className="card"><h2>{t('Appointments')}</h2><List state={list} empty="No appointments yet." render={a => <>
       <strong>{fullName(names[a.patient_id])}</strong><small>{when(a.start_at)}{a.reason ? ` · ${a.reason}` : ''}</small>
       {['scheduled', 'confirmed'].includes(a.status) && new Date(a.start_at) > new Date() && <Contact reminder org={org} patient={names[a.patient_id]}
         message={t('Hello {name}, this is a reminder of your appointment at {clinic} on {date}. Please reply to confirm.', { name: names[a.patient_id]?.first_name, clinic: org.name, date: when(a.start_at) })} />}
+      <select aria-label={t('Doctor')} value={a.doctor_id || ''} disabled={!can('appointments.manage')}
+        onChange={run(async e => { await change('appointments', a.id, { doctor_id: e.target.value || null }); list.reload(); })}>
+        <option value="">{t('Doctor')}: —</option>
+        {doctors.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+      </select>
       <select aria-label={t('Status')} value={a.status} disabled={!can('appointments.manage')}
         onChange={run(async e => { await change('appointments', a.id, { status: e.target.value }); list.reload(); })}>
         {statuses.map(s => <option key={s} value={s}>{t(s.replace('_', ' '))}</option>)}
@@ -174,9 +186,24 @@ export function Billing({ org, can }) {
       {Number(i.discount) > 0 && <small>{t('Discount')}: {money(i.discount, i.currency)}</small>}
       {Number(i.tax) > 0 && <small>{t('Tax')}: {money(i.tax, i.currency)}</small>}
       {Number(i.refunded) > 0 && <small>{t('Refunded')}: {money(i.refunded, i.currency)}</small>}</>} /></div>
+    {manage && <Unbilled org={org} names={names} done={invoices.reload} />}
     <Refunds org={org} manage={manage} invoices={invoices} names={names} />
     <Expenses org={org} manage={manage} />
   </>;
+}
+
+// Dispensed medicines and released lab tests that have no invoice yet.
+function Unbilled({ org, names, done }) {
+  const [state, setState] = useState({ rows: [], loading: true, error: '' });
+  const load = useCallback(async () => {
+    const r = await supabase.rpc('unbilled', { o: org.id });
+    setState({ rows: r.data || [], loading: false, error: r.error?.message || '' });
+  }, [org.id]);
+  useEffect(() => { load(); }, [load]);
+  return <div className="card"><h2>{t('Waiting to be billed')}</h2><List state={state} empty="Nothing waiting." render={u => <>
+    <strong>{fullName(names[u.patient_id])}</strong><small>{t(u.kind === 'lab' ? 'Laboratory' : 'Pharmacy')} · {u.label}</small>
+    <Form title="Bill this item" button="Create invoice" fields={[['amount', t('Amount ({c})', { c: org.currency }), 'number']]} initial={{ amount: Number(u.amount) || '' }}
+      onSave={async v => { check(await supabase.rpc('bill_item', { o: org.id, p_ref: u.id, p_amount: Number(v.amount) })); await load(); done(); }} /></>} /></div>;
 }
 
 const roles = ['org_admin', 'clinic_manager', 'doctor', 'dentist', 'nurse', 'clinical_assistant', 'receptionist', 'accountant', 'pharmacist', 'lab_staff', 'radiology_staff', 'inventory_manager', 'insurance_officer']

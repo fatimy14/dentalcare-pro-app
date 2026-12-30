@@ -80,3 +80,6 @@ To turn on a paid plan for a clinic (SQL Editor):
 
 ## Patient portal (`202612290008_portal.sql`)
 Staff with access to patient records create a one-time invitation link (7 days) for a patient's email. The patient signs up with that email, confirms it, and sees their own appointments, invoices, released lab results and prescriptions, can request an appointment and exchange messages. Patients have no table access; they only call the `portal_*` functions. Email confirmation must stay enabled in Supabase.
+
+## Operations (`202612300001_operations.sql`)
+A doctor on each appointment (with a monthly report by doctor), one-click invoices for dispensed medicines and released lab tests (each billed once), and purchase orders for supplies that add stock when received.
