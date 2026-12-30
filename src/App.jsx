@@ -13,10 +13,11 @@ import { Branches } from './branches.jsx';
 import { PortalHome, PortalStaff } from './portal.jsx';
 import { PatientFiles } from './files.jsx';
 import { MfaChallenge } from './mfa.jsx';
+import { SuperAdmin } from './platform.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
 import { GettingStarted, PageHelp } from './help.jsx';
 import {
-  Activity, Bell, Building2, MessageCircle, Paperclip, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
+  Activity, Bell, Building2, MessageCircle, Paperclip, Crown, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, ArrowLeft, CreditCard, UserRound, Users, Wallet, X
 } from 'lucide-react';
 
@@ -39,6 +40,7 @@ const sections = [
   { name: 'Staff & Invitations', icon: ShieldCheck, description: 'Clinic team and access', perm: 'staff.manage', page: Staff },
   { name: 'Reports', icon: FileText, description: 'Activity and revenue summaries', perm: 'reports.view', page: Reports },
   { name: 'Settings', icon: Settings, description: 'Clinic profile', perm: 'settings.manage', page: SettingsPage },
+  { name: 'Super Admin', icon: Crown, description: 'All clinics and their subscriptions', perm: 'emr.platform', page: SuperAdmin },
   { name: 'Subscription', icon: CreditCard, description: 'Your free trial and plan', page: Subscription },
   { name: 'My Profile', icon: UserRound, description: 'Your name, phone and password', page: Profile },
 ];
@@ -224,6 +226,7 @@ function Workspace({ session }) {
       // Hidden until the medical records migration has been applied to the database.
       const emr = (org && (await supabase.rpc('dcp_access', { p_org: org.id })).data) || {};
       if (org && (await supabase.rpc('file_can', { p_org: org.id })).data === true) emr.files = true;
+      if (org && (await supabase.rpc('is_platform_admin')).data === true) emr.platform = true;
       let plan = '';
       if (org?.plan_id) plan = check(await supabase.from('plans').select('code').eq('id', org.plan_id))[0]?.code || '';
       // Someone who belongs to no clinic may be a patient.
