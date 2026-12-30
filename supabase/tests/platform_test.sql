@@ -1,0 +1,21 @@
+reset role;
+set test.aal = '';
+select id as org_a from organizations where name = 'Clinic A' \gset
+insert into platform_admins values ('00000000-0000-0000-0000-000000000004');
+set role authenticated;
+set test.uid = '00000000-0000-0000-0000-000000000003';
+select ok(not is_platform_admin() and (select count(*) from platform_clinics()) = 0, 'clinic owner is not a platform admin');
+select denied(format('select platform_activate(%L, %L, 12, %L)', :'org_a', 'hospital', 'free'), 'clinic owner cannot activate a plan');
+select denied(format('select platform_end(%L, %L)', :'org_a', 'x'), 'clinic owner cannot end another clinic');
+select denied($q$insert into platform_admins values ('00000000-0000-0000-0000-000000000003')$q$, 'nobody can make themselves admin');
+set test.uid = '00000000-0000-0000-0000-000000000004';
+select ok((select count(*) from platform_clinics()) >= 2, 'admin sees all clinics');
+select ok((select count(*) from patients) + (select count(*) from invoices) = 0, 'admin sees no patient or money records');
+select platform_activate(:'org_a', 'clinic', 1, 'transfer 123');
+select platform_activate(:'org_a', 'clinic', 1, 'transfer 124');
+select ok((select ends_at > now() + interval '55 days' and status = 'active' from platform_clinics() where id = :'org_a'), 'renewal adds to time already paid');
+select denied(format('select platform_activate(%L, %L, 0, %L)', :'org_a', 'clinic', 'x'), 'zero months refused');
+select denied(format('select platform_activate(%L, %L, 1, %L)', :'org_a', 'clinic', ' '), 'a note is required');
+select platform_end(:'org_a', 'test');
+reset role;
+select ok(not org_writable(:'org_a'), 'ended clinic is read-only');

@@ -9,6 +9,7 @@ const help = {
   Laboratory: ['Test requests and results.', ['Add your tests to the test list.', 'A doctor requests a test.', 'The laboratory moves it step by step; a second person verifies before release.']],
   Inventory: ['Supplies and equipment.', ['Register an item, then record what is bought and used.', 'Low stock and expired items are marked.', 'Record each service of your equipment.']],
   Notifications: ['Alerts about your own work.', ['A dot marks what you have not read.', 'Open goes to the page where the work is.']],
+  'Super Admin': ['All clinics and their subscriptions.', ['Find the clinic by name or Clinic ID.', 'After payment, choose the plan and months.', 'Ending a plan makes records read-only; nothing is deleted.']],
   'Patient Files': ['X-rays, photos and reports.', ['Choose a patient.', 'Upload a photo or PDF.', 'Tap View, then Open file.']],
   'Patient Portal': ['Patient access, requests and messages.', ['Invite a patient with their email and send them the link.', 'Accept or decline appointment requests.', 'Reply to messages.']],
   Branches: ['Branches, their staff and patients.', ['Add each branch.', 'Assign staff and patients to a branch.', 'Every move is kept in the transfer history.']],
