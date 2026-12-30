@@ -1,7 +1,7 @@
 import { LanguagePicker, t } from './i18n.jsx';
 import { LegalLinks } from './legal.jsx';
 import { InstallButton } from './install.jsx';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { supabase } from './supabase';
 import { check, Form } from './ui.jsx';
 import { Appointments, Billing, DentalChart, Patients, Reports, Settings as SettingsPage, Staff, TreatmentPlans } from './modules.jsx';
@@ -12,6 +12,7 @@ import { Notifications } from './notices.jsx';
 import { Branches } from './branches.jsx';
 import { PortalHome, PortalStaff } from './portal.jsx';
 import { PatientFiles } from './files.jsx';
+import { ding } from './chat.jsx';
 import { MfaChallenge } from './mfa.jsx';
 import { SuperAdmin } from './platform.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
@@ -139,15 +140,21 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
     setUnread((n.data || []).filter(x => !seen.has(x.id)).length);
   }, [emr.notify, org.id]);
   const [waiting, setWaiting] = useState(0);
+  const seen = useRef(null);
   const countWaiting = useCallback(async () => {
     if (!perms.includes('patients.edit')) return;
-    const [m, q] = await Promise.all([supabase.from('portal_messages').select('patient_id,from_patient').eq('org_id', org.id).order('seq', { ascending: false }).limit(1000),
+    const [m, q] = await Promise.all([supabase.from('portal_messages').select('patient_id,from_patient,seq').eq('org_id', org.id).order('seq', { ascending: false }).limit(1000),
       supabase.from('portal_requests').select('id').eq('org_id', org.id).eq('status', 'pending')]);
+    // alert for a message that arrived since the last look, on whatever page the person is
+    const newest = Math.max(0, ...(m.data || []).filter(x => x.from_patient).map(x => x.seq));
+    if (seen.current !== null && newest > seen.current && !document.querySelector('.chat')) ding();
+    if (!m.error) seen.current = newest;
     const last = {};
     (m.data || []).forEach(x => { last[x.patient_id] ??= x.from_patient; });
     setWaiting(Object.values(last).filter(Boolean).length + (q.data || []).length);
   }, [perms, org.id]);
   useEffect(() => { countUnread(); countWaiting(); }, [countUnread, countWaiting, active]);
+  useEffect(() => { const id = setInterval(countWaiting, 5000); return () => clearInterval(id); }, [countWaiting]);
   const [signingOut, setSigningOut] = useState(false);
   const can = p => p.startsWith('emr.') ? !!emr[p.slice(4)] : perms.includes(p);
   const allowed = sections.filter(s => !s.perm || can(s.perm));

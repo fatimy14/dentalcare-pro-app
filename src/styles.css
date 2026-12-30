@@ -63,3 +63,12 @@ a.whatsapp{display:block;box-sizing:border-box;text-align:center;text-decoration
 textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:8px;resize:vertical}
 .pre{white-space:pre-wrap;display:block}
 @media print{body:has(.print-area) .page>:not(.print-area),body:has(.print-area) :is(.sidebar,.topbar,.mobile-drawer,footer,.no-print){display:none!important}body:has(.print-area) .main-area{margin:0!important}}
+.chat{display:flex;flex-direction:column;background:#fff;border:1px solid #e3eceb;border-radius:14px;overflow:hidden;margin-bottom:14px}.chat[hidden]{display:none}
+.chat-log{height:min(58vh,520px);overflow-y:auto;background:#eae6df;padding:12px;display:flex;flex-direction:column;gap:6px}
+.bubble{align-self:flex-start;max-width:82%;background:#fff;border-radius:12px 12px 12px 3px;padding:8px 10px;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap;box-shadow:0 1px 1px #0000001a}
+.bubble.mine{align-self:flex-end;background:#d9fdd3;border-radius:12px 12px 3px 12px}.bubble span{display:block}.bubble small{display:block;text-align:right;font-size:10px;color:#71818a;margin-top:2px}
+.bubble img{display:block;max-width:100%;max-height:260px;border-radius:8px}.bubble audio{display:block;width:230px;max-width:100%}
+.chat-bar{display:flex;align-items:center;gap:8px;padding:8px}.chat-bar input{flex:1;min-width:0;border-radius:22px;padding:11px 14px;font-size:16px}
+.chat-bar .chat-icon{margin:0;width:38px;height:38px;display:grid;place-items:center;font-size:20px;cursor:pointer}.chat-bar .chat-icon input{position:absolute;opacity:0;width:1px;height:1px}
+.chat-send{flex:none;width:42px;height:42px;border:0;border-radius:50%;background:#0f766e;color:#fff;font-size:18px}.rec{flex:1;color:#c0392b;font-weight:700}
+.chat-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}

@@ -86,3 +86,6 @@ A doctor on each appointment (with a monthly report by doctor), one-click invoic
 
 ## Patient files and two-step sign-in (`202612300002_files.sql`, `202612300003_mfa.sql`)
 JPG, PNG, WEBP and PDF files up to 10 MB go to the private `clinical-files` bucket; viewing links expire after 60 seconds; the app cannot delete them. DICOM is not supported. Any user can turn on an authenticator app under My Profile; the database then refuses clinic access to a password-only session. If someone loses their phone, delete their factor in Supabase (Authentication → Users).
+
+## Chat (`202612300005_chat.sql`)
+Clinic and patient exchange text, photos and voice messages. Screens check for new messages every few seconds and sound an alert while the app is open (no push alerts when it is closed). Files are in the private `chat-media` bucket (5 MB).

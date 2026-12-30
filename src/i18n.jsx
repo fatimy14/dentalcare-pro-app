@@ -652,6 +652,13 @@ const ha = {
   'Clinic not found.': 'Ba a sami asibitin ba.',
   'trialing': 'gwaji kyauta',
   'past_due': 'biya ya makara',
+  'My records': 'Bayanaina',
+  'Voice message': 'Saƙon murya',
+  'Recording…': 'Ana ɗauka…',
+  'New conversation': 'Sabuwar tattaunawa',
+  'This kind of file cannot be sent.': 'Ba a iya tura irin wannan fayil.',
+  'The file is larger than 5 MB.': 'Fayil ɗin ya fi 5 MB.',
+  'Allow the microphone to record a voice message.': 'Ka bada izinin microphone don ɗaukar saƙon murya.',
 };
 const fr = {
  "Insurance": "Assurance",
@@ -1306,6 +1313,13 @@ const fr = {
   'Clinic not found.': 'Cabinet introuvable.',
   'trialing': 'essai',
   'past_due': 'en retard',
+  'My records': 'Mon dossier',
+  'Voice message': 'Message vocal',
+  'Recording…': 'Enregistrement…',
+  'New conversation': 'Nouvelle conversation',
+  'This kind of file cannot be sent.': 'Ce type de fichier ne peut pas être envoyé.',
+  'The file is larger than 5 MB.': 'Le fichier dépasse 5 Mo.',
+  'Allow the microphone to record a voice message.': 'Autorisez le micro pour enregistrer un message vocal.',
 };
 const es = {
  "Insurance": "Seguros",
@@ -1960,6 +1974,13 @@ const es = {
   'Clinic not found.': 'Clínica no encontrada.',
   'trialing': 'prueba',
   'past_due': 'atrasado',
+  'My records': 'Mi historial',
+  'Voice message': 'Mensaje de voz',
+  'Recording…': 'Grabando…',
+  'New conversation': 'Nueva conversación',
+  'This kind of file cannot be sent.': 'No se puede enviar este tipo de archivo.',
+  'The file is larger than 5 MB.': 'El archivo supera los 5 MB.',
+  'Allow the microphone to record a voice message.': 'Permita el micrófono para grabar un mensaje de voz.',
 };
 const ar = {
  "Insurance": "التأمين",
@@ -2614,6 +2635,13 @@ const ar = {
   'Clinic not found.': 'العيادة غير موجودة.',
   'trialing': 'تجريبي',
   'past_due': 'متأخر',
+  'My records': 'سجلاتي',
+  'Voice message': 'رسالة صوتية',
+  'Recording…': 'جارٍ التسجيل…',
+  'New conversation': 'محادثة جديدة',
+  'This kind of file cannot be sent.': 'لا يمكن إرسال هذا النوع من الملفات.',
+  'The file is larger than 5 MB.': 'حجم الملف أكبر من 5 ميغابايت.',
+  'Allow the microphone to record a voice message.': 'اسمح باستخدام الميكروفون لتسجيل رسالة صوتية.',
 };
 const ig = {
  "Insurance": "Mkpuchi inshọransị",
@@ -3268,6 +3296,13 @@ const ig = {
   'Clinic not found.': 'Achọtaghị ụlọ ọgwụ ahụ.',
   'trialing': 'nnwale efu',
   'past_due': 'ụgwọ egbuola oge',
+  'My records': 'Ndekọ m',
+  'Voice message': 'Ozi olu',
+  'Recording…': 'Na-edekọ…',
+  'New conversation': 'Mkparịta ụka ọhụrụ',
+  'This kind of file cannot be sent.': 'Enweghị ike izipu ụdị faịlụ a.',
+  'The file is larger than 5 MB.': 'Faịlụ a karịrị 5 MB.',
+  'Allow the microphone to record a voice message.': 'Kwe ka igwe okwu rụọ ọrụ iji dekọọ ozi olu.',
 };
 const tables = { ha, ig, fr, es, ar };
 export const languages = [['en', 'English'], ['ha', 'Hausa'], ['ig', 'Igbo'], ['fr', 'Français'], ['es', 'Español'], ['ar', 'العربية']];
