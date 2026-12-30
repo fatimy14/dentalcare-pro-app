@@ -12,6 +12,7 @@ import { Notifications } from './notices.jsx';
 import { Branches } from './branches.jsx';
 import { PortalHome, PortalStaff } from './portal.jsx';
 import { PatientFiles } from './files.jsx';
+import { DeleteAccount } from './delete.jsx';
 import { ding } from './chat.jsx';
 import { MfaChallenge } from './mfa.jsx';
 import { SuperAdmin } from './platform.jsx';
@@ -251,7 +252,7 @@ function Workspace({ session }) {
     <Form title="Create your clinic" button="Create clinic" fields={[['name', 'Clinic name'],
       ['type', 'Type', 'select', [['dental', 'Dental clinic'], ['hospital', 'Dental hospital']]]]}
       onSave={async v => { check(await supabase.rpc('create_organization', { p_name: v.name, p_type: v.type })); await load(); }} />
-    <button className="textlink" onClick={() => supabase.auth.signOut()}>{t('Sign out')}</button><LanguagePicker /></div></main>;
+    <button className="textlink" onClick={() => supabase.auth.signOut()}>{t('Sign out')}</button><LanguagePicker /><DeleteAccount /></div></main>;
   return <Dashboard session={session} org={state.org} perms={state.perms} plan={state.plan} emr={state.emr} refresh={load} />;
 }
 

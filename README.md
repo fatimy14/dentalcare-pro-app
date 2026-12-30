@@ -89,3 +89,6 @@ JPG, PNG, WEBP and PDF files up to 10 MB go to the private `clinical-files` buck
 
 ## Chat (`202612300005_chat.sql`)
 Clinic and patient exchange text, photos and voice messages. Screens check for new messages every few seconds and sound an alert while the app is open (no push alerts when it is closed). Files are in the private `chat-media` bucket (5 MB).
+
+## Account deletion and Play Store (`202612300006_account_deletion.sql`)
+`delete_my_account()` removes the caller's sign-in and personal details and ends their clinic access; clinic records stay with the clinic. The only owner of a clinic cannot delete until the clinic is closed or handed over. Public pages for store listings: `privacy.html` and `delete-account.html`. Keep `privacy.html` in step with `src/legal.jsx`. Inside the Android app (TWA) plan prices and subscribe buttons are hidden.

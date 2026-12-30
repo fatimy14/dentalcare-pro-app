@@ -659,6 +659,14 @@ const ha = {
   'This kind of file cannot be sent.': 'Ba a iya tura irin wannan fayil.',
   'The file is larger than 5 MB.': 'Fayil ɗin ya fi 5 MB.',
   'Allow the microphone to record a voice message.': 'Ka bada izinin microphone don ɗaukar saƙon murya.',
+  'Delete my account': 'Goge account ɗina',
+  'Your sign-in and personal details are removed for good. Records a clinic holds about its patients and work stay with the clinic.': 'Za a cire shiga da bayananka na kanka har abada. Bayanan da asibiti ke riƙe game da marasa lafiyarsa da aikinsa za su zauna a asibitin.',
+  'How deletion works': 'Yadda gogewa take aiki',
+  'Type DELETE to confirm': 'Rubuta DELETE don tabbatarwa',
+  'You are the only owner of a clinic. Contact us to close the clinic first.': 'Kai kaɗai ne mai asibitin. Ka tuntuɓe mu don rufe asibitin tukuna.',
+  'Privacy policy': 'Manufar sirri',
+  'You can still view your records.': 'Har yanzu kana iya ganin bayananka.',
+  'Clinic ID': 'ID na asibiti',
 };
 const fr = {
  "Insurance": "Assurance",
@@ -1320,6 +1328,14 @@ const fr = {
   'This kind of file cannot be sent.': 'Ce type de fichier ne peut pas être envoyé.',
   'The file is larger than 5 MB.': 'Le fichier dépasse 5 Mo.',
   'Allow the microphone to record a voice message.': 'Autorisez le micro pour enregistrer un message vocal.',
+  'Delete my account': 'Supprimer mon compte',
+  'Your sign-in and personal details are removed for good. Records a clinic holds about its patients and work stay with the clinic.': 'Vos identifiants et données personnelles sont supprimés définitivement. Les dossiers tenus par un cabinet sur ses patients et son activité restent au cabinet.',
+  'How deletion works': 'Comment fonctionne la suppression',
+  'Type DELETE to confirm': 'Tapez DELETE pour confirmer',
+  'You are the only owner of a clinic. Contact us to close the clinic first.': 'Vous êtes le seul propriétaire d’un cabinet. Contactez-nous pour le fermer d’abord.',
+  'Privacy policy': 'Politique de confidentialité',
+  'You can still view your records.': 'Vous pouvez toujours consulter vos données.',
+  'Clinic ID': 'Identifiant du cabinet',
 };
 const es = {
  "Insurance": "Seguros",
@@ -1981,6 +1997,14 @@ const es = {
   'This kind of file cannot be sent.': 'No se puede enviar este tipo de archivo.',
   'The file is larger than 5 MB.': 'El archivo supera los 5 MB.',
   'Allow the microphone to record a voice message.': 'Permita el micrófono para grabar un mensaje de voz.',
+  'Delete my account': 'Eliminar mi cuenta',
+  'Your sign-in and personal details are removed for good. Records a clinic holds about its patients and work stay with the clinic.': 'Su acceso y datos personales se eliminan definitivamente. Los registros que una clínica guarda sobre sus pacientes y su trabajo permanecen en la clínica.',
+  'How deletion works': 'Cómo funciona la eliminación',
+  'Type DELETE to confirm': 'Escriba DELETE para confirmar',
+  'You are the only owner of a clinic. Contact us to close the clinic first.': 'Usted es el único propietario de una clínica. Contáctenos para cerrarla primero.',
+  'Privacy policy': 'Política de privacidad',
+  'You can still view your records.': 'Aún puede ver sus registros.',
+  'Clinic ID': 'ID de la clínica',
 };
 const ar = {
  "Insurance": "التأمين",
@@ -2642,6 +2666,14 @@ const ar = {
   'This kind of file cannot be sent.': 'لا يمكن إرسال هذا النوع من الملفات.',
   'The file is larger than 5 MB.': 'حجم الملف أكبر من 5 ميغابايت.',
   'Allow the microphone to record a voice message.': 'اسمح باستخدام الميكروفون لتسجيل رسالة صوتية.',
+  'Delete my account': 'حذف حسابي',
+  'Your sign-in and personal details are removed for good. Records a clinic holds about its patients and work stay with the clinic.': 'تُحذف بيانات دخولك وبياناتك الشخصية نهائيًا. أما السجلات التي تحتفظ بها العيادة عن مرضاها وعملها فتبقى لديها.',
+  'How deletion works': 'كيف يتم الحذف',
+  'Type DELETE to confirm': 'اكتب DELETE للتأكيد',
+  'You are the only owner of a clinic. Contact us to close the clinic first.': 'أنت المالك الوحيد لعيادة. تواصل معنا لإغلاقها أولًا.',
+  'Privacy policy': 'سياسة الخصوصية',
+  'You can still view your records.': 'لا يزال بإمكانك عرض سجلاتك.',
+  'Clinic ID': 'معرّف العيادة',
 };
 const ig = {
  "Insurance": "Mkpuchi inshọransị",
@@ -3303,6 +3335,14 @@ const ig = {
   'This kind of file cannot be sent.': 'Enweghị ike izipu ụdị faịlụ a.',
   'The file is larger than 5 MB.': 'Faịlụ a karịrị 5 MB.',
   'Allow the microphone to record a voice message.': 'Kwe ka igwe okwu rụọ ọrụ iji dekọọ ozi olu.',
+  'Delete my account': 'Hichapụ akaụntụ m',
+  'Your sign-in and personal details are removed for good. Records a clinic holds about its patients and work stay with the clinic.': 'A ga-ewepụ nbanye gị na nkọwa onwe gị kpamkpam. Ndekọ ụlọ ọgwụ nwere banyere ndị ọrịa na ọrụ ya ga-anọgide na ya.',
+  'How deletion works': 'Otu nhichapụ si arụ ọrụ',
+  'Type DELETE to confirm': 'Pịnye DELETE iji kwado',
+  'You are the only owner of a clinic. Contact us to close the clinic first.': 'Ọ bụ naanị gị nwe ụlọ ọgwụ a. Kpọtụrụ anyị ka e mechie ya tupu.',
+  'Privacy policy': 'Iwu nzuzo',
+  'You can still view your records.': 'Ị ka nwere ike ịhụ ndekọ gị.',
+  'Clinic ID': 'ID ụlọ ọgwụ',
 };
 const tables = { ha, ig, fr, es, ar };
 export const languages = [['en', 'English'], ['ha', 'Hausa'], ['ig', 'Igbo'], ['fr', 'Français'], ['es', 'Español'], ['ar', 'العربية']];

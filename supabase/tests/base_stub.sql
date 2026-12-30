@@ -15,3 +15,6 @@ create table storage.objects (bucket_id text, name text);
 alter table storage.objects enable row level security;
 grant usage on schema storage to authenticated;
 grant select, insert, update, delete on storage.objects to authenticated;
+alter table auth.users add column encrypted_password text, add column phone text, add column raw_user_meta_data jsonb, add column banned_until timestamptz;
+create table auth.identities (user_id uuid);
+create table auth.sessions (user_id uuid);
