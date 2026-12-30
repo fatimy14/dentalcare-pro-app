@@ -77,3 +77,6 @@ Before real users: set the Site URL and redirect URL under Authentication, set u
 and check the role permissions in the base migration.
 To turn on a paid plan for a clinic (SQL Editor):
 `update organizations set subscription_status='active', current_period_end=now()+interval '1 month', plan_id=(select id from plans where code='clinic') where id='CLINIC-ID';`
+
+## Patient portal (`202612290008_portal.sql`)
+Staff with access to patient records create a one-time invitation link (7 days) for a patient's email. The patient signs up with that email, confirms it, and sees their own appointments, invoices, released lab results and prescriptions, can request an appointment and exchange messages. Patients have no table access; they only call the `portal_*` functions. Email confirmation must stay enabled in Supabase.
