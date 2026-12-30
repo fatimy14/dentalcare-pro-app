@@ -10,10 +10,11 @@ import { Inventory, Laboratory, Pharmacy } from './clinic.jsx';
 import { Insurance } from './insurance.jsx';
 import { Notifications } from './notices.jsx';
 import { Branches } from './branches.jsx';
+import { PortalHome, PortalStaff } from './portal.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
 import { GettingStarted, PageHelp } from './help.jsx';
 import {
-  Activity, Bell, Building2, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
+  Activity, Bell, Building2, MessageCircle, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, ArrowLeft, CreditCard, UserRound, Users, Wallet, X
 } from 'lucide-react';
 
@@ -22,6 +23,7 @@ const sections = [
   { name: 'Notifications', icon: Bell, description: 'Work waiting for you and stock alerts', perm: 'emr.notify', page: Notifications },
   { name: 'Patients', icon: Users, description: 'Patient records and contact information', perm: 'patients.view', page: Patients },
   { name: 'Appointments', icon: CalendarDays, description: 'Appointment scheduling and visits', perm: 'appointments.manage', page: Appointments },
+  { name: 'Patient Portal', icon: MessageCircle, description: 'Patient access, requests and messages', perm: 'patients.edit', page: PortalStaff },
   { name: 'Medical Records', icon: HeartPulse, description: 'History, vital signs and consultations', perm: 'emr.read', page: MedicalRecords },
   { name: 'Dental Chart', icon: Activity, description: 'Tooth-by-tooth clinical charting', perm: 'dental.manage', page: DentalChart },
   { name: 'Treatment Plans', icon: ClipboardList, description: 'Proposed and ongoing treatments', perm: 'treatment.manage', page: TreatmentPlans },
@@ -131,7 +133,16 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
     const seen = new Set((r.data || []).map(x => x.notification_id));
     setUnread((n.data || []).filter(x => !seen.has(x.id)).length);
   }, [emr.notify, org.id]);
-  useEffect(() => { countUnread(); }, [countUnread, active]);
+  const [waiting, setWaiting] = useState(0);
+  const countWaiting = useCallback(async () => {
+    if (!perms.includes('patients.edit')) return;
+    const [m, q] = await Promise.all([supabase.from('portal_messages').select('patient_id,from_patient').eq('org_id', org.id).order('seq', { ascending: false }).limit(1000),
+      supabase.from('portal_requests').select('id').eq('org_id', org.id).eq('status', 'pending')]);
+    const last = {};
+    (m.data || []).forEach(x => { last[x.patient_id] ??= x.from_patient; });
+    setWaiting(Object.values(last).filter(Boolean).length + (q.data || []).length);
+  }, [perms, org.id]);
+  useEffect(() => { countUnread(); countWaiting(); }, [countUnread, countWaiting, active]);
   const [signingOut, setSigningOut] = useState(false);
   const can = p => p.startsWith('emr.') ? !!emr[p.slice(4)] : perms.includes(p);
   const allowed = sections.filter(s => !s.perm || can(s.perm));
@@ -149,7 +160,7 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
 
   const nav = <><div className="side-brand"><Logo size={38} /><div><strong>DentalCare Pro</strong><small>{org.name}</small></div></div>
     <div className="nav-label">{t('WORKSPACE')}</div>
-    {allowed.map(item => <button key={item.name} className={`nav-item ${active === item.name ? 'selected' : ''}`} onClick={() => {setActive(item.name); setMobileOpen(false);}}><item.icon size={18}/><span>{t(item.name)}{locked(item.name) && ' 🔒'}{item.name === 'Notifications' && unread > 0 && ` (${unread})`}</span></button>)}
+    {allowed.map(item => <button key={item.name} className={`nav-item ${active === item.name ? 'selected' : ''}`} onClick={() => {setActive(item.name); setMobileOpen(false);}}><item.icon size={18}/><span>{t(item.name)}{locked(item.name) && ' 🔒'}{item.name === 'Notifications' && unread > 0 && ` (${unread})`}{item.name === 'Patient Portal' && waiting > 0 && ` (${waiting})`}</span></button>)}
     <div className="side-bottom"><div className="secure"><ShieldCheck size={16}/><span>{t('Secure workspace')}</span></div><button className="nav-item" onClick={signOut} disabled={signingOut}><LogOut size={18}/><span>{t(signingOut ? 'Signing out…' : 'Sign out')}</span></button></div>
   </>;
 
@@ -171,7 +182,7 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
           <div className="module-grid">{allowed.slice(1).map(item => <button className="module-card" key={item.name} onClick={() => setActive(item.name)}><div className="module-icon"><item.icon size={20}/></div><strong>{t(item.name)}{locked(item.name) && ' 🔒'}</strong><p>{t(item.description)}</p><span>{t('Open module →')}</span></button>)}</div>
         </> : <>
           {locked(selected.name) && <button type="button" className="banner" onClick={() => setActive('Subscription')}>{t('This is part of the Clinic plan. Upgrade to use it →')}</button>}
-          {!(locked(selected.name) && selected.name === 'Reports') && <selected.page key={selected.name} org={org} can={pageCan} basic={basic} user={session.user} emr={emr} refresh={refresh} onRead={countUnread} />}
+          {!(locked(selected.name) && selected.name === 'Reports') && <selected.page key={selected.name} org={org} can={pageCan} basic={basic} user={session.user} emr={emr} refresh={refresh} onRead={selected.name === 'Patient Portal' ? countWaiting : countUnread} />}
         </>}
       </div>
       <footer>© {new Date().getFullYear()} DentalCare Pro <span>•</span> {t('Patient privacy comes first')}<LegalLinks /></footer>
@@ -179,24 +190,30 @@ function Dashboard({ session, org, perms, plan, emr, refresh }) {
   </div>;
 }
 
-const INVITE = 'dcp.invite';
-const store = {
-  get: () => { try { return localStorage.getItem(INVITE); } catch { return null; } },
-  set: v => { try { v ? localStorage.setItem(INVITE, v) : localStorage.removeItem(INVITE); } catch { /* private mode */ } },
+// Staff invitations and patient portal invitations arrive as links; keep the token until the person has signed in.
+const keep = param => {
+  const key = `dcp.${param}`;
+  let link = new URLSearchParams(location.search).get(param);
+  const store = {
+    get: () => { try { return link || localStorage.getItem(key); } catch { return link; } },
+    set: v => { if (!v) link = null; try { v ? localStorage.setItem(key, v) : localStorage.removeItem(key); } catch { /* private mode */ } },
+  };
+  if (link) store.set(link);
+  return store;
 };
-const fromLink = new URLSearchParams(location.search).get('invite');
-if (fromLink) store.set(fromLink);
+const invite = keep('invite'), portal = keep('portal');
 
 function Workspace({ session }) {
   const [state, setState] = useState({ loading: true });
   const load = useCallback(async () => {
     try {
       let notice = '';
-      const token = fromLink || store.get();
-      if (token) {
-        const r = await supabase.rpc('accept_invitation', { p_token: token });
+      for (const [link, fn] of [[invite, 'accept_invitation'], [portal, 'portal_accept']]) {
+        const token = link.get();
+        if (!token) continue;
+        const r = await supabase.rpc(fn, { p_token: token });
         if (r.error) notice = 'The invitation could not be used. Check you signed in with the invited email.';
-        store.set(null);
+        link.set(null);
       }
       const orgs = check(await supabase.from('organizations').select('*').order('created_at', { ascending: false }).limit(1));
       const org = orgs[0];
@@ -205,13 +222,16 @@ function Workspace({ session }) {
       const emr = (org && (await supabase.rpc('dcp_access', { p_org: org.id })).data) || {};
       let plan = '';
       if (org?.plan_id) plan = check(await supabase.from('plans').select('code').eq('id', org.plan_id))[0]?.code || '';
-      setState({ org, perms, plan, emr, notice });
+      // Someone who belongs to no clinic may be a patient.
+      const records = org ? [] : (await supabase.rpc('portal_home')).data || [];
+      setState({ org, perms, plan, emr, notice, records });
     } catch (e) { setState({ error: e.message }); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
   if (state.loading) return <div className="loading">{t('Loading your clinic…')}</div>;
   if (state.error) return <main className="auth-wrap"><div className="card"><p className="notice">{t(state.error)}</p><button className="primary full" onClick={load}>{t('Try again')}</button></div></main>;
+  if (!state.org && state.records.length) return <PortalHome records={state.records} reload={load} />;
   if (!state.org) return <main className="auth-wrap"><div>
     {state.notice && <p className="notice">{t(state.notice)}</p>}
     <Form title="Create your clinic" button="Create clinic" fields={[['name', 'Clinic name'],
