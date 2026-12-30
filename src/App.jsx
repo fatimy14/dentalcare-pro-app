@@ -11,10 +11,12 @@ import { Insurance } from './insurance.jsx';
 import { Notifications } from './notices.jsx';
 import { Branches } from './branches.jsx';
 import { PortalHome, PortalStaff } from './portal.jsx';
+import { PatientFiles } from './files.jsx';
+import { MfaChallenge } from './mfa.jsx';
 import { Logo, Profile, Subscription, subscriptionState } from './account.jsx';
 import { GettingStarted, PageHelp } from './help.jsx';
 import {
-  Activity, Bell, Building2, MessageCircle, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
+  Activity, Bell, Building2, MessageCircle, Paperclip, CalendarDays, ChevronDown, ClipboardList, FileText, HeartPulse, FlaskConical, Package, Pill, Umbrella,
   LayoutDashboard, LogOut, Menu, Settings, ShieldCheck, ArrowLeft, CreditCard, UserRound, Users, Wallet, X
 } from 'lucide-react';
 
@@ -25,6 +27,7 @@ const sections = [
   { name: 'Appointments', icon: CalendarDays, description: 'Appointment scheduling and visits', perm: 'appointments.manage', page: Appointments },
   { name: 'Patient Portal', icon: MessageCircle, description: 'Patient access, requests and messages', perm: 'patients.edit', page: PortalStaff },
   { name: 'Medical Records', icon: HeartPulse, description: 'History, vital signs and consultations', perm: 'emr.read', page: MedicalRecords },
+  { name: 'Patient Files', icon: Paperclip, description: 'X-rays, photos and reports', perm: 'emr.files', page: PatientFiles },
   { name: 'Dental Chart', icon: Activity, description: 'Tooth-by-tooth clinical charting', perm: 'dental.manage', page: DentalChart },
   { name: 'Treatment Plans', icon: ClipboardList, description: 'Proposed and ongoing treatments', perm: 'treatment.manage', page: TreatmentPlans },
   { name: 'Pharmacy', icon: Pill, description: 'Prescriptions and medicine stock', perm: 'emr.rx_read', page: Pharmacy },
@@ -220,6 +223,7 @@ function Workspace({ session }) {
       const perms = org ? check(await supabase.rpc('my_perms', { o: org.id })) : [];
       // Hidden until the medical records migration has been applied to the database.
       const emr = (org && (await supabase.rpc('dcp_access', { p_org: org.id })).data) || {};
+      if (org && (await supabase.rpc('file_can', { p_org: org.id })).data === true) emr.files = true;
       let plan = '';
       if (org?.plan_id) plan = check(await supabase.from('plans').select('code').eq('id', org.plan_id))[0]?.code || '';
       // Someone who belongs to no clinic may be a patient.
@@ -245,6 +249,15 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [recovering, setRecovering] = useState(false);
+  // 'ask' when this account has an authenticator and this session has not used it yet
+  const [mfa, setMfa] = useState('checking');
+  const userId = session?.user.id;
+  const checkMfa = useCallback(async () => {
+    if (!userId) return setMfa('checking');
+    const r = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    setMfa(r.data?.nextLevel === 'aal2' && r.data.currentLevel !== 'aal2' ? 'ask' : 'ok');
+  }, [userId]);
+  useEffect(() => { checkMfa(); }, [checkMfa]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
@@ -263,6 +276,8 @@ export default function App() {
       if (!v.password || v.password.length < 12) throw new Error('Use at least 12 characters.');
       check(await supabase.auth.updateUser({ password: v.password })); setRecovering(false);
     }} /></main>;
+  if (mfa === 'checking') return <div className="loading">{t('Loading DentalCare Pro…')}</div>;
+  if (mfa === 'ask') return <MfaChallenge done={checkMfa} />;
   // key: a different user always starts with a fresh workspace
   return <Workspace key={session.user.id} session={session} />;
 }

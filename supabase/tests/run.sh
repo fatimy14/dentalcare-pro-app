@@ -14,5 +14,5 @@ cat "$here/stub.sql" "$here"/../migrations/2026122[89]000[1-6]*.sql "$here/emr_t
 # The same migrations on top of the real base schema, in a second database.
 as "$bin/createdb -h $dir -p 54329 -U postgres full"
 as "psql -X -q -h $dir -p 54329 -U postgres -d postgres -c 'drop role anon' -c 'drop role authenticated'" 2>/dev/null || true
-cat "$here/base_stub.sql" "$here"/../migrations/*.sql "$here/base_test.sql" "$here/finance_test.sql" "$here/portal_test.sql" "$here/operations_test.sql" | sed 's/^create role anon; create role authenticated;$//' |
+cat "$here/base_stub.sql" "$here"/../migrations/*.sql "$here/base_test.sql" "$here/finance_test.sql" "$here/portal_test.sql" "$here/operations_test.sql" "$here/files_mfa_test.sql" | sed 's/^create role anon; create role authenticated;$//' |
   psql -X -q -v ON_ERROR_STOP=1 -h "$dir" -p 54329 -U postgres -d full
