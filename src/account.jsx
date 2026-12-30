@@ -1,4 +1,5 @@
 import { MfaSettings } from './mfa.jsx';
+import { DeleteAccount } from './delete.jsx';
 import { useEffect, useState } from 'react';
 import { LanguagePicker, locale, t } from './i18n.jsx';
 import { supabase } from './supabase';
@@ -14,6 +15,15 @@ export function Logo({ size = 48 }) {
 
 // Business WhatsApp number shown to clinics that want to subscribe.
 const SALES_WHATSAPP = '2347014090661';
+
+// Google Play does not allow selling a subscription inside the Android app outside its own billing,
+// so there the page only shows the plan's status.
+const inAndroidApp = (() => {
+  try {
+    if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('dcp.android', '1');
+    return sessionStorage.getItem('dcp.android') === '1';
+  } catch { return false; }
+})();
 
 export function subscriptionState(org) {
   const trial = org.subscription_status === 'trialing';
@@ -42,8 +52,9 @@ export function Subscription({ org }) {
   const date = sub.end ? new Date(sub.end).toLocaleDateString(locale, { dateStyle: 'long' }) : '';
   return <>
     <div className="card"><h2>{t(sub.ok ? (sub.trial ? 'Free trial' : 'Active plan') : 'Plan ended')}</h2>
-      <p>{sub.ok ? (sub.trial ? t('{n} days left. Ends {date}.', { n: sub.days, date }) : date ? t('Active until {date}.', { date }) : t('Active.')) : t('You can still view your records. Subscribe to add or change them.')}</p>
-      <small className="muted">{t('Clinic ID (send this when you pay)')}</small><p className="link">{org.id}</p></div>
+      <p>{sub.ok ? (sub.trial ? t('{n} days left. Ends {date}.', { n: sub.days, date }) : date ? t('Active until {date}.', { date }) : t('Active.')) : t(inAndroidApp ? 'You can still view your records.' : 'You can still view your records. Subscribe to add or change them.')}</p>
+      <small className="muted">{t(inAndroidApp ? 'Clinic ID' : 'Clinic ID (send this when you pay)')}</small><p className="link">{org.id}</p></div>
+    {!inAndroidApp && <>
     {error && <p className="notice">{error}</p>}
     {plans === null && <p className="muted">{t('Loading plans…')}</p>}
     {toggle('Billing period', period, setPeriod, [['monthly', 'Monthly'], ['yearly', 'Yearly']])}
@@ -56,6 +67,7 @@ export function Subscription({ org }) {
     <p className="muted">{t('To subscribe, contact the DentalCare Pro team with your Clinic ID. Online payment is coming soon.')}</p>
     <a className="primary full whatsapp" target="_blank" rel="noreferrer"
       href={`https://wa.me/${SALES_WHATSAPP}?text=${encodeURIComponent(t('Hello, I want to subscribe to DentalCare Pro. Clinic: {name}. Clinic ID: {id}', { name: org.name, id: org.id }))}`}>{t('Subscribe on WhatsApp')}</a>
+    </>}
   </>;
 }
 
@@ -85,5 +97,7 @@ export function Profile({ user }) {
     <MfaSettings />
     <button className="secondary" onClick={() => supabase.auth.signOut()}>{t('Sign out')}</button>
     <LanguagePicker />
+    <DeleteAccount />
+    <p><a href="./privacy.html" target="_blank" rel="noreferrer">{t('Privacy policy')}</a></p>
   </>;
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { LanguagePicker, t } from './i18n.jsx';
 import { supabase } from './supabase';
 import { Chat, ding, POLL } from './chat.jsx';
+import { DeleteAccount } from './delete.jsx';
 import { check, Form, fullName, List, money, useRows, when } from './ui.jsx';
 
 const Part = ({ title, rows, render }) => <div className="card"><h2>{t(title)}</h2>
@@ -35,6 +36,8 @@ export function PortalHome({ records, reload }) {
     <Part title="Prescriptions" rows={r.prescriptions} render={x => <><strong>{x.medicine}</strong><small>{[x.dosage, x.frequency, x.duration, x.instructions].filter(Boolean).join(' · ')}</small></>} /></>}
     <button type="button" className="textlink" onClick={() => supabase.auth.signOut()}>{t('Sign out')}</button>
     <LanguagePicker />
+    <DeleteAccount />
+    <p><a href="./privacy.html" target="_blank" rel="noreferrer">{t('Privacy policy')}</a></p>
   </main>;
 }
 

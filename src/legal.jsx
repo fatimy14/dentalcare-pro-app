@@ -3,7 +3,7 @@ import { lang, t } from './i18n.jsx';
 
 // Legal text. English is the official version; Hausa is a translation.
 // Have a Nigerian data-protection lawyer review it before real patient data is stored.
-const UPDATED = '27/12/2026';
+const UPDATED = '30/12/2026';
 const CONTACT = 'WhatsApp +234 701 409 0661';
 
 const docs = {
@@ -11,25 +11,25 @@ const docs = {
     en: [
       ['Who we are', `DentalCare Pro is a clinic management app for dental clinics and dental hospitals. Contact us: ${CONTACT}.`],
       ['Who is responsible for patient data', 'Your clinic decides what patient information to record and why, so your clinic is the data controller. We process it on your clinic’s behalf. Your clinic must have a lawful basis, such as the patient’s consent where required, and must tell patients how their information is used. Patients should send requests about their records to their clinic.'],
-      ['What is stored', 'Account details (name, email, phone); clinic details; and what your clinic records about patients: identity and contact details, appointments, dental chart, treatment plans, invoices and payments. Health information is sensitive: record only what is needed for care.'],
+      ['What is stored', 'Account details (name, email, phone); clinic details; and what your clinic records about patients: identity and contact details, appointments, dental chart, treatment plans, invoices and payments; messages between patient and clinic, including photos and voice messages; and files such as X-rays. The camera and microphone are used only when you attach a photo or record a voice message. Health information is sensitive: record only what is needed for care.'],
       ['How it is used', 'Only to run the app, keep it secure, give support, manage subscriptions and obey the law. We do not sell data and we show no adverts.'],
       ['Who can see it', 'Each clinic’s records are separated from other clinics, and staff see what their role allows. Our administrator can technically reach the database, and will do so only for support, security or a legal duty.'],
       ['Services we rely on', 'Supabase (database and sign-in), GitHub Pages (hosts the app) and Google Fonts (lettering). They receive technical information such as your IP address. Data may be stored or processed outside Nigeria. WhatsApp, SMS, call and email buttons open your own apps, which have their own terms.'],
       ['On your device', 'Your browser keeps your sign-in, your chosen language and, briefly, an invitation code. We use no advertising or tracking cookies.'],
       ['Security', 'Connections are encrypted (HTTPS). No system is perfectly safe: use a strong password, do not share accounts, and suspend staff who leave. If we learn of a breach affecting your clinic’s data, we will tell you without delay and within 72 hours.'],
-      ['Keeping and deleting', 'Records stay while your clinic account exists, including after a plan ends. The clinic owner may ask us for a copy or for deletion. We will act within 30 days, unless the law requires records to be kept.'],
+      ['Keeping and deleting', 'Records stay while your clinic account exists, including after a plan ends. The clinic owner may ask us for a copy or for deletion. We will act within 30 days, unless the law requires records to be kept. You can also delete your own sign-in and personal details in the app; records the clinic holds stay with the clinic.'],
       ['Your rights', 'Under the Nigeria Data Protection Act 2023 you may ask to see, correct, delete or receive your personal data, object to its use, and complain to the Nigeria Data Protection Commission (NDPC).'],
     ],
     ha: [
       ['Su waye mu', `DentalCare Pro manhaja ce ta tafiyar da asibitocin haƙori. Tuntuɓe mu: ${CONTACT}.`],
       ['Wa ke da alhakin bayanan marasa lafiya', 'Asibitinka ne ke yanke shawarar bayanan da za a rubuta da dalilin rubutawa, don haka asibitin ne mai kula da bayanan (data controller). Mu muna sarrafa su ne a madadinsa. Dole asibitin ya samu hujjar doka, kamar izinin mara lafiya idan ana buƙata, ya kuma sanar da marasa lafiya yadda ake amfani da bayanansu. Mara lafiya ya kai buƙata game da bayanansa ga asibitinsa.'],
-      ['Me ake adanawa', 'Bayanan account (suna, email, waya); bayanan asibiti; da abin da asibiti ya rubuta game da marasa lafiya: suna da lambobi, lokutan ganawa, taswirar haƙora, tsarin magani, takardun biya da kuɗin da aka biya. Bayanan lafiya na da muhimmanci sosai: a rubuta abin da ake buƙata kawai.'],
+      ['Me ake adanawa', 'Bayanan account (suna, email, waya); bayanan asibiti; da abin da asibiti ya rubuta game da marasa lafiya: suna da lambobi, lokutan ganawa, taswirar haƙora, tsarin magani, takardun biya da kuɗin da aka biya; saƙonni tsakanin mara lafiya da asibiti, har da hotuna da saƙon murya; da fayiloli kamar X-ray. Ana amfani da kyamara da makirufo ne kawai idan ka tura hoto ko ka naɗi saƙon murya. Bayanan lafiya na da muhimmanci sosai: a rubuta abin da ake buƙata kawai.'],
       ['Yadda ake amfani da su', 'Don tafiyar da manhajar, kare ta, taimako, kula da biyan kuɗi da bin doka kawai. Ba ma sayar da bayanai, kuma ba ma nuna talla.'],
       ['Wa zai iya gani', 'An raba bayanan kowane asibiti da na wasu, kuma kowane ma’aikaci yana ganin abin da matsayinsa ya ba shi. Mai kula da tsarinmu yana iya kaiwa ga database, zai yi haka ne kawai don taimako, tsaro ko umarnin doka.'],
       ['Ayyukan da muke dogaro da su', 'Supabase (database da shiga), GitHub Pages (inda manhajar take) da Google Fonts (rubutu). Suna samun bayanan fasaha kamar adireshin IP. Ana iya adana ko sarrafa bayanai a wajen Najeriya. Maɓallan WhatsApp, SMS, kira da email suna buɗe manhajojinka, waɗanda suke da nasu sharuɗɗa.'],
       ['A kan wayarka', 'Browser ɗinka yana ajiye shigarka, yaren da ka zaɓa, da lambar gayyata na ɗan lokaci. Ba ma amfani da cookies na talla ko bin diddigi.'],
       ['Tsaro', 'Ana ɓoye hanyar sadarwa (HTTPS). Babu tsarin da yake da tsaro ɗari bisa ɗari: yi amfani da password mai ƙarfi, kada a raba account, a dakatar da ma’aikacin da ya bar aiki. Idan muka gano an kutsa cikin bayanan asibitinka, za mu sanar da kai ba tare da jinkiri ba, cikin awa 72.'],
-      ['Ajiyewa da gogewa', 'Bayanai suna nan matuƙar account ɗin asibiti yana nan, har bayan tsari ya ƙare. Mai asibiti yana iya neman kwafi ko a goge. Za mu yi hakan cikin kwana 30, sai dai idan doka ta ce a ajiye.'],
+      ['Ajiyewa da gogewa', 'Bayanai suna nan matuƙar account ɗin asibiti yana nan, har bayan tsari ya ƙare. Mai asibiti yana iya neman kwafi ko a goge. Za mu yi hakan cikin kwana 30, sai dai idan doka ta ce a ajiye. Kana kuma iya goge shigarka da bayananka da kanka a cikin manhajar; bayanan da asibiti ke riƙe suna nan wurinsa.'],
       ['Haƙƙinka', 'A ƙarƙashin Nigeria Data Protection Act 2023, kana iya neman ganin bayananka, gyara su, goge su ko karɓar su, ƙin yadda ake amfani da su, da kai ƙara ga Nigeria Data Protection Commission (NDPC).'],
     ],
   },
