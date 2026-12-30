@@ -83,3 +83,6 @@ Staff with access to patient records create a one-time invitation link (7 days) 
 
 ## Operations (`202612300001_operations.sql`)
 A doctor on each appointment (with a monthly report by doctor), one-click invoices for dispensed medicines and released lab tests (each billed once), and purchase orders for supplies that add stock when received.
+
+## Patient files and two-step sign-in (`202612300002_files.sql`, `202612300003_mfa.sql`)
+JPG, PNG, WEBP and PDF files up to 10 MB go to the private `clinical-files` bucket; viewing links expire after 60 seconds; the app cannot delete them. DICOM is not supported. Any user can turn on an authenticator app under My Profile; the database then refuses clinic access to a password-only session. If someone loses their phone, delete their factor in Supabase (Authentication → Users).

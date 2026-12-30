@@ -1,3 +1,4 @@
+import { MfaSettings } from './mfa.jsx';
 import { useEffect, useState } from 'react';
 import { LanguagePicker, locale, t } from './i18n.jsx';
 import { supabase } from './supabase';
@@ -81,6 +82,7 @@ export function Profile({ user }) {
         if (v.password !== v.again) throw new Error(t('The two passwords are not the same.'));
         check(await supabase.auth.updateUser({ password: v.password }));
       }} />
+    <MfaSettings />
     <button className="secondary" onClick={() => supabase.auth.signOut()}>{t('Sign out')}</button>
     <LanguagePicker />
   </>;
