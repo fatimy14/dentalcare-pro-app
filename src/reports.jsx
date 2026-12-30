@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { t } from './i18n.jsx';
 import { money, useRows } from './ui.jsx';
+import { supabase } from './supabase';
 
 // Spreadsheet programs run cells that start with = + - @, so those get a leading apostrophe.
 export function toCsv(rows, columns) {
@@ -58,10 +59,32 @@ function Summary({ org }) {
   </div>;
 }
 
+function ByDoctor({ org }) {
+  const [month, setMonth] = useState(() => periodKey(new Date(), 7));
+  const appointments = useRows('appointments', org.id, 'start_at');
+  const [doctors, setDoctors] = useState([]);
+  useEffect(() => { supabase.rpc('clinic_doctors', { o: org.id }).then(r => setDoctors(r.data || [])); }, [org.id]);
+  const rows = appointments.rows.filter(a => periodKey(a.start_at, 7) === month);
+  const groups = {};
+  rows.forEach(a => {
+    const g = groups[a.doctor_id || ''] ||= { all: 0, completed: 0, missed: 0 };
+    g.all++; if (a.status === 'completed') g.completed++; if (a.status === 'no_show') g.missed++;
+  });
+  const name = id => doctors.find(d => d.id === id)?.name || t('No doctor chosen');
+  return <div className="card"><h2>{t('Appointments by doctor')}</h2>
+    <label>{t('Month')}<input type="month" value={month} onChange={e => setMonth(e.target.value)} /></label>
+    {appointments.error && <p className="notice">{appointments.error}</p>}
+    {Object.entries(groups).map(([id, g]) => <p key={id}><strong>{name(id)}</strong><br />
+      <small>{t('Appointments')}: {g.all} · {t('completed')}: {g.completed} · {t('no_show')}: {g.missed}</small></p>)}
+    {!rows.length && <p className="muted">{t('Nothing recorded yet.')}</p>}
+  </div>;
+}
+
 // Each button is mounted only for a role that may read that table.
 export function ReportExports({ org, emr }) {
   return <>
     <Summary org={org} />
+    <ByDoctor org={org} />
     <div className="card"><h2>{t('Download for Excel (CSV)')}</h2>
       <Export label="Patients" table="patients" org={org} columns={['mrn', 'first_name', 'last_name', 'phone', 'created_at']} />
       <Export label="Appointments" table="appointments" org={org} columns={['start_at', 'end_at', 'status', 'reason']} />
