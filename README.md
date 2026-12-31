@@ -92,3 +92,6 @@ Clinic and patient exchange text, photos and voice messages. Screens check for n
 
 ## Account deletion and Play Store (`202612300006_account_deletion.sql`)
 `delete_my_account()` removes the caller's sign-in and personal details and ends their clinic access; clinic records stay with the clinic. The only owner of a clinic cannot delete until the clinic is closed or handed over. Public pages for store listings: `privacy.html` and `delete-account.html`. Keep `privacy.html` in step with `src/legal.jsx`. Inside the Android app (TWA) plan prices and subscribe buttons are hidden.
+
+## Portal self-service (`202612310001_portal_selfservice.sql`)
+Patients see treatment plans and payment receipts, and can ask to move or cancel an appointment; the clinic accepts or declines.

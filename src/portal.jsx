@@ -19,6 +19,30 @@ export function PortalHome({ records, reload }) {
   const post = async (body, path) => check(await supabase.rpc('portal_post', { p_link: r.link, p_body: body, p_attachment: path }));
   const arrived = useCallback(() => setUnseen(n => n + 1), []);
   const show = x => { setTab(x); if (x === 'chat') setUnseen(0); };
+  // plans, payments and pending changes; stays empty if the database does not have them yet
+  const [more, setMore] = useState(null);
+  const [moving, setMoving] = useState('');
+  const [receipt, setReceipt] = useState(null);
+  const [error, setError] = useState('');
+  const loadMore = useCallback(async () => { const { data } = await supabase.rpc('portal_more', { p_link: r.link }); setMore(data || null); }, [r.link]);
+  useEffect(() => { setMore(null); setMoving(''); setReceipt(null); loadMore(); }, [loadMore]);
+  const change = async (id, at, reason) => {
+    check(await supabase.rpc('portal_change', { p_link: r.link, p_appointment: id, p_at: at, p_reason: reason }));
+    setMoving(''); await loadMore(); await reload();
+  };
+  const cancel = async id => {
+    if (!window.confirm(t('Ask the clinic to cancel this appointment?'))) return;
+    setError('');
+    try { await change(id, null, null); } catch (e) { setError(e.message); }
+  };
+  const canChange = a => more && ['scheduled', 'confirmed'].includes(a.status) && new Date(a.start_at) > new Date()
+    && !more.changes.some(c => c.appointment_id === a.id && c.status === 'pending');
+  if (receipt) return <main className="page"><div className="card print-area">
+    <h2>{t('Payment receipt')}</h2><p><strong>{r.clinic}</strong>{r.phone && ` · ${r.phone}`}</p>
+    <p>{r.name}</p><p>{t('Invoice')}: {receipt.invoice}</p><p>{t('Amount')}: {money(receipt.amount, receipt.currency)}</p>
+    <p>{t('Payment method')}: {t(receipt.method)}</p><p>{when(receipt.created_at)}</p><p className="muted">{receipt.id}</p>
+    <button type="button" className="secondary no-print" onClick={() => window.print()}>{t('Print or save as PDF')}</button>
+    <button type="button" className="textlink no-print" onClick={() => setReceipt(null)}>{t('Back')}</button></div></main>;
   return <main className="page">
     {records.length > 1 && <div className="tabs">{records.map((x, i) => <button type="button" key={x.link} className={x === r ? 'tab active' : 'tab'} onClick={() => setAt(i)}>{x.clinic}</button>)}</div>}
     <div className="page-heading"><div><p className="eyebrow">{t('PATIENT PORTAL')}</p><h1>{r.clinic}</h1><p className="muted">{r.name}{r.phone && ` · ${r.phone}`}</p></div></div>
@@ -27,11 +51,22 @@ export function PortalHome({ records, reload }) {
     {tab === 'chat' && <p className="muted">{t('For an emergency, call the clinic. Messages may not be read at once.')}</p>}
     <Chat key={r.link} patientSide={true} load={load} post={post} onNew={arrived} visible={tab === 'chat'} />
     {tab === 'records' && <><button type="button" className="textlink" onClick={reload}>{t('Refresh')}</button>
-    <Part title="Appointments" rows={r.appointments} render={a => <><strong>{when(a.start_at)}</strong><small>{t(a.status)}</small></>} />
+    {error && <p className="notice" role="alert">{t(error)}</p>}
+    <Part title="Appointments" rows={r.appointments} render={a => <><strong>{when(a.start_at)}</strong><small>{t(a.status)}</small>
+      {more?.changes.some(c => c.appointment_id === a.id && c.status === 'pending') && <small>{t('Waiting for the clinic to answer.')}</small>}
+      {canChange(a) && <><button type="button" className="textlink" onClick={() => setMoving(moving === a.id ? '' : a.id)}>{t('Change time')}</button>
+        <button type="button" className="textlink" onClick={() => cancel(a.id)}>{t('Cancel appointment')}</button></>}</>} />
+    {moving && <Form key={moving} title="Change time" button="Send request" fields={[['at', 'Preferred date and time', 'datetime-local'], ['reason', 'Reason', 'text?']]}
+      onSave={async v => change(moving, new Date(v.at).toISOString(), v.reason)} />}
     <Form key={`ask-${r.link}`} title="Request an appointment" button="Send request" fields={[['at', 'Preferred date and time', 'datetime-local'], ['reason', 'Reason', 'text?']]}
       onSave={async v => { check(await supabase.rpc('portal_request', { p_link: r.link, p_at: new Date(v.at).toISOString(), p_reason: v.reason })); await reload(); }} />
-    <Part title="My requests" rows={r.requests} render={q => <><strong>{when(q.preferred_at)}</strong><small>{t(q.status)}</small></>} />
+    <Part title="My requests" rows={r.requests} render={q => { const c = more?.changes.find(x => x.id === q.id);
+      return <><strong>{when(q.preferred_at)}</strong><small>{c && `${t(c.kind === 'cancel' ? 'Cancel appointment' : 'Change time')} · `}{t(q.status)}</small></>; }} />
+    {more && <Part title="Treatment plans" rows={more.plans} render={p => <><strong>{p.title}</strong><small>{t(p.status)}</small>
+      {p.items.map(i => <small key={i.id}>{i.procedure} · {money(i.cost, p.currency)}</small>)}</>} />}
     <Part title="Invoices" rows={r.invoices} render={i => <><strong>{i.number} · {money(i.total, i.currency)}</strong><small>{t('Balance')}: {money(i.balance, i.currency)} · {t(i.status)}</small></>} />
+    {more && <Part title="Payments" rows={more.payments} render={y => <><strong>{money(y.amount, y.currency)} · {y.invoice}</strong><small>{when(y.created_at)} · {t(y.method)}</small>
+      <button type="button" className="textlink" onClick={() => setReceipt(y)}>{t('Receipt')}</button></>} />}
     <Part title="Test results" rows={r.results} render={x => <><strong>{x.test}: {x.result} {x.unit}</strong><small>{when(x.released_at)}</small></>} />
     <Part title="Prescriptions" rows={r.prescriptions} render={x => <><strong>{x.medicine}</strong><small>{[x.dosage, x.frequency, x.duration, x.instructions].filter(Boolean).join(' · ')}</small></>} /></>}
     <button type="button" className="textlink" onClick={() => supabase.auth.signOut()}>{t('Sign out')}</button>
@@ -87,7 +122,7 @@ export function PortalStaff({ org, can, onRead }) {
       <input readOnly value={invite} onFocus={e => e.target.select()} /></div>}
     {can('appointments.manage') && <div className="card"><h2>{t('Appointment requests')}</h2>
       <List state={{ ...requests, rows: requests.rows.filter(q => q.status === 'pending') }} empty="Nothing waiting." render={q => <>
-        <strong>{fullName(pat[q.patient_id])}</strong><small>{when(q.preferred_at)}{q.reason && ` · ${q.reason}`}</small>
+        <strong>{fullName(pat[q.patient_id])}</strong><small>{q.kind && q.kind !== 'new' && `${t(q.kind === 'cancel' ? 'Cancel appointment' : 'Change time')} · `}{when(q.preferred_at)}{q.reason && ` · ${q.reason}`}</small>
         <button type="button" className="textlink" onClick={() => run('portal_answer', { p_request: q.id, p_accept: true }, requests)}>{t('Accept')}</button>
         <button type="button" className="textlink" onClick={() => run('portal_answer', { p_request: q.id, p_accept: false }, requests)}>{t('Decline')}</button></>} /></div>}
     <div className="card"><h2>{t('Portal access')}</h2>
